@@ -89,6 +89,22 @@ export const t = {
     "aparecer assim no jogo. Não funciona para Doram. Ao escolher um tom, a cor da roupa deixa " +
     "de tingir a pele junto.",
 
+  eyeLabel: "Cor dos olhos",
+  eyeDefault: "Olhos originais",
+  eyeColorNames: ["Azul", "Castanho", "Âmbar", "Vermelho", "Violeta"],
+  eyeColorTip: (i: number) => t.eyeColorNames[i] ?? t.colorTooltip(i + 1),
+  eyeCustom: "Cor dos olhos personalizada",
+  eyeInfoLabel: "Sobre a cor dos olhos",
+  eyeInfoText:
+    "Outra adição feita por fãs: o Ragnarok não tem opção de cor dos olhos, e todo " +
+    "personagem usa a mesma. Cada olho é UM pixel, pintado por uma única cor da paleta da " +
+    "cabeça — é essa cor que trocamos aqui, então a mudança é real mas pequena, e aparece nas " +
+    "poses em que o personagem olha para a frente (parado, andando e sentado). Seu personagem " +
+    "não vai aparecer assim no jogo. Não funciona para Doram.",
+  eyeNoneOnThisStyle:
+    "Este estilo de cabelo não mostra a cor dos olhos: o sprite não tem o pixel colorido que " +
+    "a gente troca. A cor continua guardada e aparece nos outros estilos.",
+
   previewError: "Não foi possível carregar o sprite.",
   bodyDirLabel: "Corpo",
   headDirLabel: "Cabeça",

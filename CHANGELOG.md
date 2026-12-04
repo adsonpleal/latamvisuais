@@ -4,6 +4,71 @@ All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/); versioning is informal
 while pre-1.0.
 
+## [0.21.0] — 2026-12-03
+
+**The eyes can be recoloured.** A second fan-made control next to the skin tone,
+and the same mechanism pointed at a different palette entry: every human head
+sprite the client ships paints its irises from ONE entry, and ragassets now
+replaces it on request (`eyeColor=rrggbb`).
+
+Where that entry is was not guessed. Measured over all 84 human head sprites
+(42 styles × 2 genders) in the extracted client:
+
+| | |
+|---|---|
+| sprites holding `0x80a387` (the eye green) at exactly one palette index | **84 of 84**, always index 139 |
+| head palettes that leave that entry alone across all 9 hair dyes | **83 of the 84** style/gender groups |
+| sprites that actually paint it | **66**, 1–2 pixels per image |
+| sprites that never paint it (eyes drawn in pure black) | **17** — male 5, 6, 7, 20, 24, 33, 34, 35, 40, 41 and female 21, 26, 34, 37, 39, 40, 41 |
+| sprites using it for something else | **1** — male 42, a hair shade at 31–53 px/image, and the one group whose palettes dye it with the hair |
+
+Confirmed at render level too: decoding the before/after APNGs of the same frame
+and comparing them pixel by pixel, exactly 18 of 79,200 pixels change — two 3×3
+blocks, which at the 3× render scale is one source pixel per iris and nothing
+else in the frame.
+
+The gateway tells the last case apart by pixel count and leaves that head alone;
+the app lists both cases in `HAIR_STYLES_WITHOUT_EYE_COLOR` and says so under the
+row rather than letting the picker look broken.
+
+**This needs the gateway.** `eyeColor` ships in ragassets
+([the eye-colour PR there](https://github.com/adsonpleal/ragassets/pulls)); until
+that is deployed the parameter is ignored (unknown params are, so no error) and
+the picker changes nothing.
+
+### Added
+
+- `State.eye` — `null` (the sprite's own eyes) or `rrggbb`, clamped like
+  `State.skin` and sent as `eyeColor`. No presets to encode: the gateway takes a
+  colour, so `EYE_COLORS` are stored exactly as a custom pick is.
+- A 10th positional field in `?b=`, trailing the custom skin colour, emitted only
+  when an eye colour is set. Links written before it decode to the sprite's own
+  eyes; the default build's URL is byte-identical to what it was.
+- `.control-note` under the eye row for the 18 style/gender combinations where the
+  colour cannot show.
+
+### Changed
+
+- `SKIN_COLOR_RE` / `normalizeSkinColor` → `HEX_COLOR_RE` / `normalizeHexColor`,
+  and `.skin-swatch` → `.solid-swatch`: both rows paint the same square.
+- `RenderOverrides.eye: null` — the renders that cannot show a one-pixel iris do
+  not carry the colour: the 13 action icons (44 px tall, and 10 of those poses
+  never draw the pixel at all) and the full-sprite viewer's measuring pass, which
+  reads only size and alpha. Picking a colour would otherwise refetch 13 icons
+  and fork the cache for 48 measurement renders that look identical.
+
+### Not changed
+
+- **The left column's scrolling.** The card's second line ("na tela cheia a seção
+  da esquerda n pode scrollar") did not reproduce either way: measured on the
+  deployed 0.20.1 and on this branch, at 1920×1200, 1920×1080, 1920×944,
+  1920×780, 1366×625, 1200×1080, 1000×700 and 800×1000, there is no size where
+  the column has content it cannot reach — it scrolls with the wheel and with its
+  own scrollbar, including chaining out of the hair grid — and at full screen
+  (≥ ~900 px of viewport height) it does not scroll at all, with the new row in
+  place and in the heaviest state (shared-link banner + outfit row). Nothing was
+  changed on a guess; see the pull request for the table.
+
 ## [0.20.1] — 2026-11-27
 
 Two costumes the catalogue was throwing away are back: **[Visual] Valsa da

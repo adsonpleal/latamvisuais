@@ -1,6 +1,12 @@
 // Shareable-URL codec. The whole build lives in a single compact query param:
 //
-//   ?b=1.<classId>.<packed>.<hairStyle>.<hairColor>.<clothesColor>.<items>.<pet>.<skinColor>
+//   ?b=1.<classId>.<packed>.<hairStyle>.<hairColor>.<clothesColor>.<items>.<pet>.<skinColor>.<eyeColor>
+//       │  │         │        │            │            │            │       │     │           └ eye colour,
+//       │  │         │        │            │            │            │       │     │             plain rrggbb
+//       │  │         │        │            │            │            │       │     │             (absent when
+//       │  │         │        │            │            │            │       │     │             the eyes are
+//       │  │         │        │            │            │            │       │     │             the sprite's
+//       │  │         │        │            │            │            │       │     │             own)
 //       │  │         │        │            │            │            │       │     └ custom skin
 //       │  │         │        │            │            │            │       │       colour, plain
 //       │  │         │        │            │            │            │       │       rrggbb (only
@@ -37,13 +43,17 @@
 // "none". A tone preset needs no extra field at all, so the common case costs
 // nothing.
 //
-// Graphic stones share the items field rather than taking a tenth one. Item ids
-// are unique across the whole client table, so an id decodes unambiguously to
-// either a costume or a stone, and the decoder simply routes each one to the
-// layer it belongs to. That keeps every existing link valid (no version bump),
-// costs nothing when no stone is picked, and spares the codec a fourth
-// positional trailing field — which would have had to emit a placeholder skin
-// colour to reach it.
+// The eye colour trails the skin colour, one more arbitrary 24-bit value, and
+// forces the fields before it the same way. Unlike skin it needs no code in
+// <packed> at all: there are no eye presets to tell apart, so the field's
+// presence IS the signal, and a link without it (every link minted before this
+// shipped) decodes to the sprite's own eyes.
+//
+// Graphic stones share the items field rather than taking a field of their own.
+// Item ids are unique across the whole client table, so an id decodes
+// unambiguously to either a costume or a stone, and the decoder simply routes
+// each one to the layer it belongs to. That keeps every existing link valid (no
+// version bump) and costs nothing when no stone is picked.
 //
 // Worst case ≈ 25 chars, alphabet [0-9a-z.-] only — never percent-encoded.
 // The decoder is forgiving: malformed fields keep their defaults, unknown item
@@ -52,7 +62,7 @@
 // hair/color ranges.
 
 import { SLOTS, type Db } from "./db";
-import { ACTIONS, equipInto, initialState, SKIN_COLOR_RE, type State } from "./state";
+import { ACTIONS, equipInto, HEX_COLOR_RE, initialState, type State } from "./state";
 
 const PARAM = "b";
 const VERSION = "1";
@@ -108,18 +118,21 @@ export function encodeState(state: State): string {
     b36(state.hairColor == null ? 0 : state.hairColor + 1),
     b36(state.clothesColor == null ? 0 : state.clothesColor + 1),
   ];
-  const itemsField = items.map(b36).join("-");
-  // Trailing fields are positional, so each one forces the ones before it to be
-  // emitted: a pet needs the items field (empty when nothing is equipped), and a
-  // custom skin colour needs both — with "0" standing in for "no pet", which the
-  // decoder already reads as none.
-  if (typeof state.skin === "string") {
-    fields.push(itemsField, b36(state.pet ?? 0), state.skin);
-  } else if (state.pet != null) {
-    fields.push(itemsField, b36(state.pet));
-  } else if (itemsField) {
-    fields.push(itemsField);
-  }
+  // Trailing fields are positional, so an outer one forces every field before it
+  // to be emitted. Each is paired here with the value the decoder reads as
+  // "unset" — "" for no items, "0" for no pet, "0" for no custom skin (ignored
+  // anyway unless the packed skin code is 5) — and the defaulted tail is dropped,
+  // so the common case costs nothing. No real value collides with its own
+  // placeholder: item and pet ids are > 0, and a colour is six hex digits.
+  const trailing: readonly [string, string][] = [
+    [items.map(b36).join("-"), ""],
+    [b36(state.pet ?? 0), "0"],
+    [typeof state.skin === "string" ? state.skin : "0", "0"],
+    [state.eye ?? "", ""],
+  ];
+  let emit = trailing.length;
+  while (emit > 0 && trailing[emit - 1][0] === trailing[emit - 1][1]) emit--;
+  for (const [value] of trailing.slice(0, emit)) fields.push(value);
   return fields.join(".");
 }
 
@@ -155,7 +168,7 @@ export function decodeState(raw: string | null, db: Db): Partial<State> | null {
     const skin = (packed >> 16) & 7;
     if (skin === SKIN_CUSTOM) {
       const hex = f[8];
-      out.skin = hex && SKIN_COLOR_RE.test(hex) ? hex : null;
+      out.skin = hex && HEX_COLOR_RE.test(hex) ? hex : null;
     } else {
       out.skin = skin <= 1 ? null : skin;
     }
@@ -195,6 +208,13 @@ export function decodeState(raw: string | null, db: Db): Partial<State> | null {
   if (f[7] !== undefined) {
     const pet = parse36(f[7]);
     out.pet = pet != null && pet > 0 ? pet : null;
+  }
+
+  // Eye colour is the 10th and last field. Same treatment: present but
+  // malformed means the sprite's own eyes (never a value that would reach
+  // renderParams and earn a 400), absent means the caller's default.
+  if (f[9] !== undefined) {
+    out.eye = HEX_COLOR_RE.test(f[9]) ? f[9] : null;
   }
 
   return out;

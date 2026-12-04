@@ -1,5 +1,5 @@
-// Appearance controls: gender, hair style, hair color, clothes color and the
-// fan-made skin tone.
+// Appearance controls: gender, hair style, hair color, clothes color and the two
+// fan-made ones, skin tone and eye colour.
 // The controls reuse the game's own character-creation sprites served by
 // ragassets (/icons/ui/<name>.png): gender pills, hair-style thumbnails in
 // their frame buttons, and the 9 hair-color squares. Color options are
@@ -18,10 +18,13 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   classOf,
   clothesPalettesOf,
+  EYE_COLORS,
+  EYE_ORIGINAL,
   genderLockOf,
   hairSetOf,
   hairThumbUrl,
-  normalizeSkinColor,
+  HAIR_STYLES_WITHOUT_EYE_COLOR,
+  normalizeHexColor,
   outfitsOf,
   SKIN_TONES,
   uiIconUrl,
@@ -194,6 +197,11 @@ export function AppearancePanel() {
           ragassets' baked table (the render params are ignored there), so the
           row would be four squares that do nothing. */}
       {race !== "doram" && <SkinToneRow />}
+
+      {/* Eye colour — absent for Doram for the same kind of reason: its head
+          sprites reserve the eye palette entry but never paint it, so there is
+          no pixel to recolour. */}
+      {race !== "doram" && <EyeColorRow />}
     </div>
   );
 }
@@ -219,7 +227,7 @@ function SkinToneRow() {
           // a clean URL and no render parameter.
           const value = i === 0 ? null : i + 1;
           return (
-            <SkinSwatch
+            <SolidSwatch
               key={hex}
               color={`#${hex}`}
               tip={i === 0 ? t.skinDefault : t.skinToneTip(i + 1)}
@@ -228,8 +236,10 @@ function SkinToneRow() {
             />
           );
         })}
-        <CustomSkinSwatch
+        <CustomColorSwatch
           value={custom}
+          fallback={SKIN_TONES[0]}
+          tip={t.skinCustom}
           onChange={(skin) => dispatch({ type: "setSkin", skin })}
         />
       </div>
@@ -237,7 +247,59 @@ function SkinToneRow() {
   );
 }
 
-// The custom colour. Two things make this more than an <input type="color">:
+// Eye colour — the second fan-made control, and the one with the smallest
+// drawing: the game paints each iris with ONE pixel, from a single palette entry
+// every human head sprite reserves for it, and ragassets replaces that entry
+// (see the "?"). The original is that entry's own green, stored as null so the
+// default build sends no parameter.
+//
+// Unlike the skin row there are no presets on the gateway side — it takes a
+// colour — so every swatch here, preset or custom, is just a hex value.
+function EyeColorRow() {
+  const state = useAppState();
+  const dispatch = useDispatch();
+  const preset = EYE_COLORS.some((hex) => hex === state.eye);
+  const custom = state.eye != null && !preset ? state.eye : null;
+  // The styles the colour cannot reach. Not clamped away (the pick survives a
+  // style switch), so the row says it plainly instead of looking broken.
+  const invisible = HAIR_STYLES_WITHOUT_EYE_COLOR[state.gender].includes(state.hairStyle);
+
+  return (
+    <div className="control-block">
+      <div className="control-label label-with-tip">
+        {t.eyeLabel}
+        <InfoTip label={t.eyeInfoLabel} text={t.eyeInfoText} />
+      </div>
+      <div className="swatch-row appearance-card">
+        <SolidSwatch
+          color={`#${EYE_ORIGINAL}`}
+          tip={t.eyeDefault}
+          selected={state.eye == null}
+          onClick={() => dispatch({ type: "setEye", eye: null })}
+        />
+        {EYE_COLORS.map((hex, i) => (
+          <SolidSwatch
+            key={hex}
+            color={`#${hex}`}
+            tip={t.eyeColorTip(i)}
+            selected={state.eye === hex}
+            onClick={() => dispatch({ type: "setEye", eye: hex })}
+          />
+        ))}
+        <CustomColorSwatch
+          value={custom}
+          fallback={EYE_ORIGINAL}
+          tip={t.eyeCustom}
+          onChange={(eye) => dispatch({ type: "setEye", eye })}
+        />
+      </div>
+      {invisible && <p className="control-note">{t.eyeNoneOnThisStyle}</p>}
+    </div>
+  );
+}
+
+// The custom colour, shared by the skin-tone and eye-colour rows. Two things
+// make it more than an <input type="color">:
 //
 // 1. The input itself is invisible and stretched over a normal swatch, so the
 //    control matches its four neighbours instead of rendering the browser's own
@@ -248,17 +310,24 @@ function SkinToneRow() {
 //    save slot. So the live value is local, and only `change` — one event, when
 //    the picker commits — is dispatched, with a debounce as a backstop for
 //    browsers that fire `change` continuously too.
-function CustomSkinSwatch({
+function CustomColorSwatch({
   value,
+  fallback,
+  tip,
   onChange,
 }: {
   value: string | null;
-  onChange: (skin: string | null) => void;
+  /** What the OS picker opens on when nothing has been chosen: the colour the
+   *  sprite already has, so the first drag starts from skin or from eyes rather
+   *  than from black. */
+  fallback: string;
+  tip: string;
+  onChange: (color: string | null) => void;
 }) {
   const [draft, setDraft] = useState(value);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Resync when the skin changes from outside (slot switch, "clear slot", a
+  // Resync when the colour changes from outside (slot switch, "clear slot", a
   // shared link) and drop any pending commit, which would otherwise fire after
   // the new build has loaded and write the old colour back over it.
   useEffect(() => {
@@ -270,13 +339,13 @@ function CustomSkinSwatch({
 
   const commit = (raw: string) => {
     if (timer.current) clearTimeout(timer.current);
-    onChange(normalizeSkinColor(raw));
+    onChange(normalizeHexColor(raw));
   };
 
   const shown = draft ?? value;
   return (
     <span
-      className={`skin-swatch skin-swatch-custom${shown ? "" : " is-empty"}${
+      className={`solid-swatch solid-swatch-custom${shown ? "" : " is-empty"}${
         value ? " is-selected" : ""
       }`}
       style={{ "--tint": shown ? `#${shown}` : undefined } as CSSProperties}
@@ -284,16 +353,14 @@ function CustomSkinSwatch({
       <img src={uiIconUrl("color05_off")} alt="" decoding="async" />
       <input
         type="color"
-        // The original midtone, so opening the picker with nothing chosen starts
-        // at a skin colour rather than black.
-        value={`#${shown ?? SKIN_TONES[0]}`}
-        data-tip={t.skinCustom}
-        aria-label={t.skinCustom}
+        value={`#${shown ?? fallback}`}
+        data-tip={tip}
+        aria-label={tip}
         onChange={(e) => {
           const raw = e.target.value;
-          setDraft(normalizeSkinColor(raw));
+          setDraft(normalizeHexColor(raw));
           if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => onChange(normalizeSkinColor(raw)), 400);
+          timer.current = setTimeout(() => onChange(normalizeHexColor(raw)), 400);
         }}
         onBlur={(e) => commit(e.target.value)}
       />
@@ -329,12 +396,13 @@ function TintSwatch({ color, ...rest }: SwatchProps & { color: string | null }) 
   );
 }
 
-// A skin tone: the same game square as TintSwatch, but painted opaque rather
-// than blended (see .skin-swatch) — the four tones differ by lightness, which a
-// `mix-blend-mode: color` overlay would throw away.
-function SkinSwatch({ color, ...rest }: SwatchProps & { color: string }) {
+// A flat colour (a skin tone, an eye colour): the same game square as
+// TintSwatch, but painted opaque rather than blended (see .solid-swatch) — the
+// skin tones differ by lightness, which a `mix-blend-mode: color` overlay would
+// throw away.
+function SolidSwatch({ color, ...rest }: SwatchProps & { color: string }) {
   return (
-    <SwatchButton className="skin-swatch" style={{ "--tint": color } as CSSProperties} {...rest}>
+    <SwatchButton className="solid-swatch" style={{ "--tint": color } as CSSProperties} {...rest}>
       <img src={uiIconUrl("color05_off")} alt="" decoding="async" />
     </SwatchButton>
   );

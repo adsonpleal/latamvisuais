@@ -113,6 +113,7 @@ describe("createAppReducer", () => {
         flying: false,
         pet: null,
         skin: null,
+        eye: null,
       },
     });
     // Build fields replaced…

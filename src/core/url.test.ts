@@ -27,6 +27,7 @@ function sampleState(): State {
     flying: false,
     pet: null,
     skin: null,
+    eye: null,
   };
 }
 
@@ -107,6 +108,29 @@ describe("encodeState", () => {
     expect(decoded.pet).toBeNull();
   });
 
+  it("trails an eye colour after the skin colour, round-tripping", () => {
+    const state: State = { ...sampleState(), pet: 1002, skin: "8a5a3b", eye: "3f7fd8" };
+    expect(encodeState(state)).toBe("1.34m.70yf.2.4.3.2s-b4.ru.8a5a3b.3f7fd8");
+    const decoded = decodeState(encodeState(state), db);
+    expect(clampState(db, { ...initialState(db), ...decoded })).toEqual(state);
+  });
+
+  it("emits '0' placeholders for the pet and the skin so an eye colour stays positional", () => {
+    const state: State = { ...initialState(db), eye: "3f7fd8" };
+    expect(encodeState(state)).toBe("1.0.0.1.0.0..0.0.3f7fd8");
+    const decoded = decodeState(encodeState(state), db)!;
+    expect(decoded.eye).toBe("3f7fd8");
+    expect(decoded.skin).toBeNull();
+    expect(decoded.pet).toBeNull();
+  });
+
+  it("costs nothing when the eyes are the sprite's own", () => {
+    // No code in <packed> and no trailing field: the default build's URL is the
+    // same string it was before eye colour existed.
+    expect(encodeState(initialState(db))).toBe("1.0.0.1.0.0");
+    expect(encodeState(sampleState())).toBe(encodeState({ ...sampleState(), eye: null }));
+  });
+
   it("lists each multi-slot costume once", () => {
     const state: State = {
       ...initialState(db),
@@ -169,6 +193,21 @@ describe("decodeState", () => {
   it("decodes older links (no 8th field) as having no pet", () => {
     const out = decodeState("1.34m.47.2.4.3.2s-b4", db);
     expect(out).not.toHaveProperty("pet");
+  });
+
+  it("decodes links written before eye colour existed as the sprite's own eyes", () => {
+    // No 10th field at all — not even on a link that carries a custom skin
+    // colour, which is the longest shape the old codec could emit.
+    expect(decodeState("1.34m.47.2.4.3.2s-b4", db)).not.toHaveProperty("eye");
+    expect(decodeState("1.0.70u8.1.0.0..0.8a5a3b", db)).not.toHaveProperty("eye");
+  });
+
+  it("falls back to the sprite's own eyes when the 10th field is unusable", () => {
+    // A bad eyeColor is a 400 from the gateway, so a hand-edited link must not
+    // carry one through to renderParams.
+    expect(decodeState("1.0.0.1.0.0..0.0.nothex", db)!.eye).toBeNull();
+    expect(decodeState("1.0.0.1.0.0..0.0.3F7FD8", db)!.eye).toBeNull();
+    expect(decodeState("1.0.0.1.0.0..0.0.", db)!.eye).toBeNull();
   });
 
   it("decodes a Padrão (null) colour as null, not 0", () => {

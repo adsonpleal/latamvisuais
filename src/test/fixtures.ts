@@ -112,6 +112,10 @@ export function makeDb(): Db {
             { n: 1, colors: 9 },
             { n: 2, colors: 9 },
             { n: 3, colors: 0 }, // a style with no dye variants
+            // A style whose head sprite paints its eyes in pure black, so the
+            // eye-colour row has no pixel to recolour on it (see
+            // HAIR_STYLES_WITHOUT_EYE_COLOR).
+            { n: 20, colors: 9 },
           ],
           swatches: [null, "#100", "#200"],
         },

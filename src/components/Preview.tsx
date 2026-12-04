@@ -342,8 +342,10 @@ export function Preview({ onPlay }: { onPlay: () => void }) {
       // running them in series meant two round trips of blank screen.
       let metrics = MODAL_CANVAS_METRICS;
       const [cropped, anchored] = await Promise.all([
-        Promise.all(dirs.map((d) => decode(imageUrl(state, { canvas: null, ...d })))),
-        Promise.all(dirs.map((d) => decode(imageUrl(state, { canvas: metrics, ...d })))),
+        Promise.all(dirs.map((d) => decode(imageUrl(state, { canvas: null, eye: null, ...d })))),
+        Promise.all(
+          dirs.map((d) => decode(imageUrl(state, { canvas: metrics, eye: null, ...d }))),
+        ),
       ]);
       if (cancelled) return;
       const maxW = Math.max(0, ...cropped.map((im) => im?.naturalWidth ?? 0));
@@ -358,7 +360,7 @@ export function Preview({ onPlay }: { onPlay: () => void }) {
       if (bounds && touchesEdge(bounds, metrics.w, metrics.h)) {
         metrics = grownCanvas(metrics, MODAL_GROWTH);
         const grown = await Promise.all(
-          dirs.map((d) => decode(imageUrl(state, { canvas: metrics, ...d }))),
+          dirs.map((d) => decode(imageUrl(state, { canvas: metrics, eye: null, ...d }))),
         );
         if (cancelled) return;
         bounds = unionBounds(grown, metrics);
@@ -693,13 +695,16 @@ export function Preview({ onPlay }: { onPlay: () => void }) {
           {ACTIONS.map((a) => {
             const selected = state.action === a.type;
             // Still frame 0, locked to south, full-body framed — stays put while
-            // rotating or scrubbing.
+            // rotating or scrubbing. No eye colour: a one-pixel iris is invisible
+            // at this size, and 10 of the 13 poses never draw it anyway, so
+            // carrying it would refetch all 13 icons on every eye pick.
             const icon = imageUrl(state, {
               action: a.type,
               frame: 0,
               bodyDir: 0,
               headDir: 0,
               canvas: actionIconCanvas(a.type),
+              eye: null,
             });
             return (
               // No tooltip here: the caption below the render already names the

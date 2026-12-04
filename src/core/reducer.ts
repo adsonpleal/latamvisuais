@@ -33,6 +33,7 @@ export type Action =
   | { type: "setFlying"; flying: boolean }
   | { type: "setPet"; pet: number | null }
   | { type: "setSkin"; skin: number | string | null }
+  | { type: "setEye"; eye: string | null }
   | { type: "toggleEquip"; item: Costume }
   | { type: "equip"; item: Costume }
   | { type: "unequipSlot"; slot: Slot }
@@ -71,6 +72,8 @@ function reduceRaw(state: State, action: Action): State {
       return { ...state, pet: action.pet };
     case "setSkin":
       return { ...state, skin: action.skin };
+    case "setEye":
+      return { ...state, eye: action.eye };
     case "toggleEquip": {
       const next: State = { ...state, equipped: { ...state.equipped } };
       toggleEquip(next, action.item);

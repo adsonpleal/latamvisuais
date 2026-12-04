@@ -72,7 +72,10 @@ describe("AppearancePanel", () => {
     expect(original).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("hides the skin tones for Doram, whose sprites ragassets can't tone", () => {
+  // Both fan-made rows are absent for Doram, for the same kind of reason: no skin
+  // ramp in ragassets' baked table, and head sprites that hold the eye palette
+  // entry but never paint it. One render answers for both.
+  it("hides both fan-made rows for Doram, whose sprites ragassets can't recolour", () => {
     render(
       <StateHarness init={{ classId: 4218 }}>
         <AppearancePanel />
@@ -80,6 +83,44 @@ describe("AppearancePanel", () => {
     );
     expect(screen.queryByRole("button", { name: "Pele original" })).toBeNull();
     expect(screen.queryByLabelText("Cor personalizada")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Olhos originais" })).toBeNull();
+    expect(screen.queryByLabelText("Cor dos olhos personalizada")).toBeNull();
+  });
+
+  it("offers the original eyes, five colours and a custom one, and moves the selection", async () => {
+    const user = userEvent.setup();
+    render(
+      <StateHarness>
+        <AppearancePanel />
+      </StateHarness>,
+    );
+
+    const original = screen.getByRole("button", { name: "Olhos originais" });
+    expect(original).toHaveAttribute("aria-pressed", "true");
+    for (const name of ["Azul", "Castanho", "Âmbar", "Vermelho", "Violeta"]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
+    }
+    expect(screen.getByLabelText("Cor dos olhos personalizada")).toHaveAttribute("type", "color");
+
+    await user.click(screen.getByRole("button", { name: "Azul" }));
+    expect(screen.getByRole("button", { name: "Azul" })).toHaveAttribute("aria-pressed", "true");
+    expect(original).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("warns on the hair styles whose sprites have no eye colour to change", async () => {
+    const user = userEvent.setup();
+    render(
+      <StateHarness>
+        <AppearancePanel />
+      </StateHarness>,
+    );
+    expect(screen.queryByText(/não mostra a cor dos olhos/)).toBeNull();
+
+    // Male style 20 paints its eyes in pure black.
+    await user.click(screen.getByRole("button", { name: "Estilo 20" }));
+    expect(screen.getByText(/não mostra a cor dos olhos/)).toBeInTheDocument();
+    // The pick itself is untouched — it still applies to every other style.
+    expect(screen.getByRole("button", { name: "Olhos originais" })).toBeInTheDocument();
   });
 
   it("swaps in the outfit's own clothes colours when it is picked", async () => {

@@ -1071,18 +1071,19 @@ button:disabled {
   gap: 0.35rem;
 }
 
-/* ---- skin tone swatches ---------------------------------------------------- */
+/* ---- solid colour swatches (skin tones, eye colours) ----------------------- */
 
-/* The fan-made skin tones (see core/state.ts SKIN_TONES). Same game color-square
-   chrome and geometry as .tint-swatch, with one difference that matters: the
-   fill is OPAQUE instead of `mix-blend-mode: color`. That blend keeps the
-   backdrop's lightness, which is right for clothes dyes (they differ by hue) and
-   useless here — the four tones differ almost entirely IN lightness, so blended
-   they would render as four identical squares.
+/* The fan-made skin tones (core/state.ts SKIN_TONES) and eye colours
+   (EYE_COLORS). Same game color-square chrome and geometry as .tint-swatch, with
+   one difference that matters: the fill is OPAQUE instead of
+   `mix-blend-mode: color`. That blend keeps the backdrop's lightness, which is
+   right for clothes dyes (they differ by hue) and useless here — the four skin
+   tones differ almost entirely IN lightness, so blended they would render as four
+   identical squares.
 
    An opaque fill also covers the sprite's own `_on` checkmark, so selection is
    an accent ring instead. */
-.skin-swatch {
+.solid-swatch {
   position: relative;
   width: 26px;
   height: 26px;
@@ -1091,7 +1092,7 @@ button:disabled {
   transition: box-shadow 120ms;
 }
 
-.skin-swatch img {
+.solid-swatch img {
   width: 26px;
   height: 26px;
   image-rendering: pixelated;
@@ -1101,7 +1102,7 @@ button:disabled {
 /* ::before, not ::after — same reason as .tint-swatch. `inset: 1.5px` leaves the
    asset's gray border and rounded corners showing, so the swatch still reads as
    one of the game squares. */
-.skin-swatch::before {
+.solid-swatch::before {
   content: "";
   position: absolute;
   inset: 1.5px;
@@ -1111,11 +1112,11 @@ button:disabled {
   transition: background 100ms;
 }
 
-.skin-swatch:hover::before {
+.solid-swatch:hover::before {
   background: color-mix(in srgb, var(--tint) 88%, white);
 }
 
-.skin-swatch.is-selected {
+.solid-swatch.is-selected {
   box-shadow: 0 0 0 3px var(--accent-soft);
   outline: 1px solid var(--accent);
   outline-offset: -1px;
@@ -1126,12 +1127,12 @@ button:disabled {
    visible. With no custom colour picked yet there is nothing to show, so the
    square advertises what it does with a hue wheel. The hover rule is repeated
    because the shared one color-mixes --tint, which isn't a colour here. */
-.skin-swatch-custom.is-empty::before,
-.skin-swatch-custom.is-empty:hover::before {
+.solid-swatch-custom.is-empty::before,
+.solid-swatch-custom.is-empty:hover::before {
   background: conic-gradient(from 0.25turn, #e06c6c, #e0c96c, #6ce07a, #6cc9e0, #a66ce0, #e06c6c);
 }
 
-.skin-swatch-custom input {
+.solid-swatch-custom input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1140,6 +1141,17 @@ button:disabled {
   cursor: pointer;
   border: 0;
   padding: 0;
+}
+
+/* A caveat printed under a control row — today only the eye-colour row, which
+   has hair styles it cannot do anything for. Sized and coloured like the
+   secondary text it is, and indented to the swatches above it rather than the
+   card edge. */
+.control-note {
+  margin: 0.3rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--muted);
 }
 
 /* ---- preview --------------------------------------------------------------- */
