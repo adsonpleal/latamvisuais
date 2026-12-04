@@ -31,6 +31,29 @@ describe("clampState", () => {
     expect(clampState(db, base({ skin: "8a5a3b" })).skin).toBe("8a5a3b");
   });
 
+  it("drops an eye colour Doram can't wear", () => {
+    // Doram head sprites reserve the eye palette entry but never paint it, so
+    // the parameter does nothing there — same reasoning as the skin tone above.
+    expect(clampState(db, base({ classId: 4218, eye: "3f7fd8" })).eye).toBeNull();
+  });
+
+  it("drops an eye colour ragassets would reject with a 400", () => {
+    expect(clampState(db, base({ eye: "#3f7fd8" })).eye).toBeNull();
+    expect(clampState(db, base({ eye: "3F7FD8" })).eye).toBeNull();
+    expect(clampState(db, base({ eye: "nothex" })).eye).toBeNull();
+    expect(clampState(db, base({ eye: "" })).eye).toBeNull();
+  });
+
+  it("keeps a valid eye colour, including on a hair style that cannot show it", () => {
+    expect(clampState(db, base({ eye: "3f7fd8" })).eye).toBe("3f7fd8");
+    // Male style 20 draws its eyes in pure black (it is in the fixture for
+    // exactly that). The pick is still the user's, and it renders on every
+    // other style, so it is kept rather than dropped behind their back — the
+    // panel says so instead.
+    const hidden = base({ gender: "m", hairStyle: 20, eye: "3f7fd8" });
+    expect(clampState(db, hidden).eye).toBe("3f7fd8");
+  });
+
   it("leaves a valid state untouched", () => {
     const state = base({ classId: 4054, gender: "f", hairStyle: 2, hairColor: 3 });
     expect(clampState(db, state)).toEqual(state);

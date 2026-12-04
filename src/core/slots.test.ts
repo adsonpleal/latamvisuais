@@ -31,6 +31,7 @@ describe("save slots", () => {
       flying: false,
       pet: 1002, // …as must a saved pet
       skin: "8a5a3b", // …and a custom skin colour, which trails the pet field
+      eye: "3f7fd8", // …and an eye colour, which trails the skin one
     };
     const builds = Array<Build | null>(SLOT_COUNT).fill(null);
     builds[2] = build;
@@ -40,6 +41,11 @@ describe("save slots", () => {
     expect(store.active).toBe(2);
     expect(store.builds[0]).toBeNull();
     expect(store.builds[2]).toEqual(build);
+  });
+
+  it("notices an eye colour in the build signature, so auto-save fires", () => {
+    const build = buildOf({ ...initialState(db), eye: "3f7fd8" });
+    expect(buildSignature(build)).not.toBe(buildSignature({ ...build, eye: null }));
   });
 
   it("saves and restores a flying build", () => {

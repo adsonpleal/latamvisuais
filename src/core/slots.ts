@@ -51,6 +51,7 @@ function decodeBuild(raw: string, db: Db): Build {
     flying: p.flying ?? def.flying,
     pet: p.pet !== undefined ? p.pet : def.pet,
     skin: p.skin !== undefined ? p.skin : def.skin,
+    eye: p.eye !== undefined ? p.eye : def.eye,
   };
 }
 
@@ -110,6 +111,7 @@ export function buildSignature(build: Build): string {
     build.flying,
     build.pet,
     build.skin,
+    build.eye,
     items,
     stones,
   ].join("|");

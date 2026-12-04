@@ -89,6 +89,20 @@ export const t = {
     "aparecer assim no jogo. Não funciona para Doram. Ao escolher um tom, a cor da roupa deixa " +
     "de tingir a pele junto.",
 
+  eyeLabel: "Cor dos olhos",
+  eyeDefault: "Olhos originais",
+  eyeColorNames: ["Azul", "Castanho", "Âmbar", "Vermelho", "Violeta"],
+  eyeColorTip: (i: number) => t.eyeColorNames[i] ?? t.colorTooltip(i + 1),
+  eyeCustom: "Cor dos olhos personalizada",
+  eyeInfoLabel: "Sobre a cor dos olhos",
+  eyeInfoText:
+    "Adição feita por fãs: o jogo não tem cor de olhos, e seu personagem não muda lá. Cada " +
+    "olho é UM pixel da paleta da cabeça, então a troca é pequena e só aparece nas poses de " +
+    "frente (parado, andando e sentado). Não funciona para Doram.",
+  eyeNoneOnThisStyle:
+    "Este estilo de cabelo não mostra a cor dos olhos: o sprite não tem o pixel colorido que " +
+    "a gente troca. A cor continua guardada e aparece nos outros estilos.",
+
   previewError: "Não foi possível carregar o sprite.",
   bodyDirLabel: "Corpo",
   headDirLabel: "Cabeça",

@@ -176,6 +176,35 @@ describe("skin tone (fan-made)", () => {
   });
 });
 
+describe("eye colour (fan-made)", () => {
+  it("sends eyeColor, and stacks with either skin parameter", () => {
+    expect(imageUrl({ ...initialState(db), eye: "3f7fd8" })).toContain("&eyeColor=3f7fd8");
+    // Different palette entries, so unlike skinTone/skinColor these may be
+    // combined — the gateway takes both.
+    const both = imageUrl({ ...initialState(db), eye: "3f7fd8", skin: 3 });
+    expect(both).toContain("&eyeColor=3f7fd8");
+    expect(both).toContain("&skinTone=3");
+  });
+
+  it("sends no eye parameter for the sprite's own eyes", () => {
+    expect(imageUrl(initialState(db))).not.toContain("eyeColor");
+  });
+
+  it("keeps the eye colour out of the frame-count probe", () => {
+    expect(frameCountProbeUrl({ ...initialState(db), eye: "3f7fd8" })).not.toContain("eyeColor");
+  });
+
+  it("drops eyeColor from the renders that cannot show it", () => {
+    // The action icons and the full-sprite viewer's measuring pass: a one-pixel
+    // iris is invisible at icon size and cannot move a sprite's bounds, so
+    // carrying the colour there would only fork ragassets' cache.
+    const state = { ...initialState(db), eye: "3f7fd8" };
+    expect(imageUrl(state)).toContain("&eyeColor=3f7fd8");
+    expect(imageUrl(state, { eye: null })).not.toContain("eyeColor");
+    expect(imageUrl(state, { canvas: null, eye: null })).not.toContain("eyeColor");
+  });
+});
+
 /** Every case below equips costumes LATAM ships, so all three foreign fields
  *  come back empty — which is the assertion that matters as much as the views:
  *  an ordinary character must not grow an `origin` param just because costumes

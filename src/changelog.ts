@@ -14,6 +14,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.21.0",
+    date: "2026-12-03",
+    changes: [
+      "Dá para escolher a cor dos olhos do personagem, do mesmo jeito que já dava para escolher o tom de pele. A linha nova fica embaixo de \"Tom de pele\": tem os olhos originais, cinco cores prontas (azul, castanho, âmbar, vermelho e violeta) e o quadradinho colorido, que abre o seletor para qualquer cor.",
+      "Como o tom de pele, isto é coisa nossa, não do jogo: o Ragnarok não tem escolha de cor dos olhos, e o seu personagem não vai aparecer assim lá dentro. A cor viaja no link compartilhado e fica salva no personagem, junto com o resto do visual.",
+      "Vale saber o tamanho da coisa: cada olho é UM pixel no sprite. A mudança é real, mas é pequena — para enxergar direito, abra o sprite completo (a setinha no canto da prévia) e aumente o zoom. Ela aparece nas poses em que o personagem olha para a frente: parado, andando e sentado.",
+      "Alguns estilos de cabelo não mostram a cor: nesses, o sprite desenha os olhos só em preto, e não há pixel colorido para trocar. Quando você escolhe um deles, o próprio painel avisa. A cor continua guardada e volta a aparecer nos outros estilos. Doram também não tem — os sprites de Doram nunca desenham esse pixel.",
+    ],
+  },
+  {
     version: "0.20.1",
     date: "2026-11-27",
     changes: [

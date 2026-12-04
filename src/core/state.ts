@@ -105,18 +105,52 @@ export const HEAD_ROTATE_ACTIONS = new Set([0, 2]);
  *  `skin.Preset(n).Ramp()[skin.MidIndex]` for n = 1..skin.PresetCount. */
 export const SKIN_TONES = ["f6ae9f", "d7937d", "b07960", "885f47"] as const;
 
-/** A custom skin colour, as stored in `State.skin` and in the share URL:
- *  lowercase `rrggbb`, no `#`. Both constraints matter — the `?b=` codec
+/** A custom colour, as stored in `State.skin` / `State.eye` and in the share
+ *  URL: lowercase `rrggbb`, no `#`. Both constraints matter — the `?b=` codec
  *  promises the alphabet `[0-9a-z.-]` (a `#` would percent-encode), and the
  *  gateway 400s on anything it can't parse. */
-export const SKIN_COLOR_RE = /^[0-9a-f]{6}$/;
+export const HEX_COLOR_RE = /^[0-9a-f]{6}$/;
 
 /** Normalise whatever a colour input hands us ("#A0B1C2") into the stored form,
  *  or null when it isn't a colour at all. */
-export function normalizeSkinColor(raw: string): string | null {
+export function normalizeHexColor(raw: string): string | null {
   const hex = raw.trim().replace(/^#/, "").toLowerCase();
-  return SKIN_COLOR_RE.test(hex) ? hex : null;
+  return HEX_COLOR_RE.test(hex) ? hex : null;
 }
+
+/** The eye colour the game itself paints: the single palette entry every human
+ *  head sprite reserves for the irises (index 139, `80a387`, a desaturated
+ *  green). Shown as the row's "original" swatch, which is stored as null — like
+ *  skin tone 1 it renders identically and sends no parameter. */
+export const EYE_ORIGINAL = "80a387";
+
+/** The fan-made eye-colour presets, as the colour each one paints the irises.
+ *  Unlike SKIN_TONES these are not baked from ragassets: the gateway takes a
+ *  colour and writes it straight into that one palette entry, so a preset is
+ *  nothing but a hex value picked here. They are stored exactly as a custom
+ *  colour is, which is why the share URL needs no preset code. */
+export const EYE_COLORS = ["3f7fd8", "7a4a2b", "e0a52e", "c43a35", "9a5fd0"] as const;
+
+/** Hair styles whose eye colour cannot show, per gender — about a fifth of them,
+ *  so the panel says so rather than letting the picker look broken.
+ *
+ *  Two different reasons, measured over the 84 human head sprites in the client
+ *  (42 styles x 2 genders): 17 never paint the eye entry at all (their eyes are
+ *  drawn in pure black, so there is no colour pixel to replace), and male 42
+ *  paints a *hair shade* with that entry — which is why ragassets refuses to
+ *  recolour that one, rather than speckling its hair with the chosen colour.
+ *
+ *  Mirrored here the way SKIN_TONES is, because only ragassets can see the
+ *  sprites. Re-derive by asking it: render each style twice, plain and with
+ *  `eyeColor`, and list the ones that come back byte-identical — which catches
+ *  both reasons at once and needs no knowledge of the palette. Worth moving into
+ *  the published hair catalogue (`public/db/hair.json`, one flag per style) the
+ *  next time that pipeline is touched; until then a client patch that redraws a
+ *  head makes this list, and only this note, wrong. */
+export const HAIR_STYLES_WITHOUT_EYE_COLOR: Record<Gender, readonly number[]> = {
+  m: [5, 6, 7, 20, 24, 33, 34, 35, 40, 41, 42],
+  f: [21, 26, 34, 37, 39, 40, 41],
+};
 
 /** Fallback frame count per animation type — the bare *body* animation, uniform
  *  across every job and gender (verified against ragassets' acTL). This is only a
@@ -200,6 +234,14 @@ export type State = {
    *  Tone 1 IS the untouched original, so it is stored as null and sends no
    *  parameter: `skinTone=1` renders identically but is its own cache key. */
   skin: number | string | null;
+  /** Fan-made eye colour — the game has no such setting either; ragassets
+   *  repaints the one palette entry every human head sprite reserves for the
+   *  irises (see the panel's "?").
+   *
+   *  null = the sprite's own eyes (EYE_ORIGINAL), a "rrggbb" string = that
+   *  colour. No presets to encode: the gateway takes a colour, so EYE_COLORS
+   *  are stored the same way a custom pick is. */
+  eye: string | null;
 };
 
 export function initialState(db: Db): State {
@@ -219,6 +261,7 @@ export function initialState(db: Db): State {
     flying: false,
     pet: null,
     skin: null,
+    eye: null,
   };
 }
 
@@ -240,6 +283,7 @@ export type Build = Pick<
   | "flying"
   | "pet"
   | "skin"
+  | "eye"
 >;
 
 export function buildOf(state: State): Build {
@@ -256,6 +300,7 @@ export function buildOf(state: State): Build {
     flying: state.flying,
     pet: state.pet,
     skin: state.skin,
+    eye: state.eye,
   };
 }
 
@@ -277,6 +322,7 @@ export function applyBuild(state: State, build: Build): State {
     flying: build.flying,
     pet: build.pet,
     skin: build.skin,
+    eye: build.eye,
   };
 }
 
@@ -428,6 +474,12 @@ export type RenderOverrides = {
    *  needs the anchor (the effect overlay does) holds one value, not a pair it
    *  has to keep in agreement. */
   canvas?: CanvasMetrics | string | null;
+  /** null to omit `eyeColor` from this render. For the URLs where a one-pixel
+   *  iris cannot show but a new colour would still fork the cache: the action
+   *  icons (44px tall, and 10 of the 13 poses never draw the pixel at all) and
+   *  the full-sprite viewer's measuring pass, which reads only the rendered
+   *  size and alpha — an eye colour provably moves neither. */
+  eye?: null;
 };
 
 function renderParams(state: State, overrides: RenderOverrides): URLSearchParams {
@@ -441,6 +493,9 @@ function renderParams(state: State, overrides: RenderOverrides): URLSearchParams
   // being a single value is what guarantees that here.
   if (typeof state.skin === "string") p.set("skinColor", state.skin);
   else if (state.skin != null) p.set("skinTone", String(state.skin));
+  // The eye colour is its own palette entry, so it stacks with either of the
+  // two above rather than excluding them.
+  if (state.eye != null && overrides.eye !== null) p.set("eyeColor", state.eye);
   if (state.outfit != null) p.set("outfit", String(state.outfit));
   const { headgear, garment, origins, headgearSprites, garmentSprites } = gearViews(state);
   if (headgear.length) p.set("headgear", headgear.join(","));
@@ -486,10 +541,11 @@ export function gifUrl(state: State, overrides: RenderOverrides = {}): string {
  *  count (the APNG's acTL) for the current pose. An animated costume makes a
  *  pose longer than the bare body — the 24-frame wing garments turn idle/sit
  *  (a 3-frame body animation) into a 24-frame one — and ACTION_FRAMES only knows
- *  the body. This is pinned south with a 2px canvas and carries no palette/hair-
- *  colour/skin-tone params, so the URL (and ragassets' cached render) stays stable
- *  across rotation and recolouring, changing only with the inputs that actually change
- *  the frame count: job, gender, hair, action and equipped costumes. Single-frame
+ *  the body. This is pinned south with a 2px canvas and carries none of the
+ *  recolouring params (palette, hair colour, skin tone, eye colour), so the URL
+ *  (and ragassets' cached render) stays stable across rotation and recolouring,
+ *  changing only with the inputs that actually change the frame count: job,
+ *  gender, hair, action and equipped costumes. Single-frame
  *  poses come back as a plain PNG (no acTL → one frame). `action` defaults to the
  *  current pose; the map sim passes it explicitly to probe each pose it can show. */
 export function frameCountProbeUrl(state: State, action: number = state.action): string {
