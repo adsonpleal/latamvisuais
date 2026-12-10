@@ -21,8 +21,12 @@ row, so saved characters and shared links are unaffected.
 19 of the 24 are rows that until now sat in `foreign-costumes.json`, rendered
 from another server's mirror, and left it because the LATAM client names them
 today: 20616, 440009, 31922, 31088, 20198, 420035, 420034, 31305, 20607, 31618,
-400182, 31388, 400259, 400103, 31407, 20040, 20613, 420320 and 400167 (whose
-sprite the foreign list carried as iRO's "Mosquito Coil", view 563). The other
+400182, 31388, 400259, 400103, 31407, 20040, 20613, 420320 and 400167. Note
+that only 18 of those match an id the foreign list dropped: the 19th, 400167
+[Visual] Repelente Espiral, is the same sprite (`모기향`, view 563) that the
+foreign list carried under iRO's name "Mosquito Coil" as upstream id 5586 — the
+unnamed twin row. Same art, different item id, so an id-level diff of the two
+files reads as 18 arrivals and leaves 5586 looking unaccounted for. The other
 five — 19688 Tiara de Flores Silvestres, 31669 Máscara de Sussurro Verde, 31720
 Cabeça de Vesper, 420151 Aura da Luz e Escuridão and 440006 Capuz de Gato Preto
 — are new item ids on a view the catalogue already drew under a different item
@@ -47,16 +51,26 @@ the catalogue arrivals above. The remaining six are the documented
 480450 Meleira and 480487 Mochila de Patinha — are named here *without* the art,
 so they also render blank and were among the 17 `verify-previews` pruned. They
 were previewable from a mirror before this sync and now appear in neither list.
-Checked against the live renderer rather than taken from the verifier: views
-2818, 2822, 2515, garment 222 and garment 240 are byte-identical to the bare
-character across idle, walk and sit, while new views 2790, 1697, 341 and 533 all
-draw — the rebake is good and these five genuinely have no sprite in this
-client. The sixth, view 2289 (the foreign list's "Rebel Pocket Watch", upstream
-item 410185, whose own name is still null), left because 410796 "Presilha-Relógio
-Física" names that sprite — a physical headgear, not a costume, so it enters no
-catalogue. All six are the rule working as written; whether a named-but-artless
-item should keep its mirror preview is a question for `sync-foreign-costumes.mjs`,
-not for this sync.
+Measured against the live renderer rather than taken from the verifier, over all
+104 frames the preview can show: views 2818, 2822, 2515, garment 222 and garment
+240 each rendered 104 of 104 frames byte-identical to the bare character, with
+no 400 and no failed request, while new views 2790, 1697, 341, 563 and 1481 all
+draw. So the rebake is good, the prune is not a transient-failure artefact, and
+these five genuinely have no sprite in this client — there is nothing to
+recover.
+
+The sixth is a different case and the only real loss of a *working* preview:
+view 2289 (the foreign list's "Rebel Pocket Watch", upstream item 410185, whose
+own name is still null) **draws** — 92 of its 104 frames differ from the bare
+character. It left the list because 410796 "Presilha-Relógio Física" names that
+sprite, and that item is a stat headgear (POD/CON/STA +5, ASPD +8%, part of a
+set): `costume` false and no "Tipo: Visual", so `sync-db` is right not to
+catalogue it. The look is obtainable in game, just not as a costume, so
+`localizedSprites` is also right to stop claiming it for another server — the
+badge's "não dá para conseguir no jogo" would be a lie. Narrowing that rule to
+costume-named items would restore the preview and the wrong badge together, so
+nothing is changed here; where the app should show a non-costume headgear's
+sprite is a product question, not a sync one.
 
 `stones.json` (31 graphic stones, 12 with a bundle, 6 of 8 Pegadas with a
 trail), `classes.json` (85) and `hair.json` came back byte-identical, as did the
