@@ -14,6 +14,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.21.1",
+    date: "2026-12-10",
+    changes: [
+      "O catálogo ganhou 24 visuais, que vieram na atualização do cliente desta quarta. De Topo: Tiara de Flores Silvestres, Coroa de Donzela, Orelhas Peludinhas, Jardim do Éden, Peruca de Alice (Rosa), Cabeça de Vesper, Coroa de Fênix, Repelente Espiral, Doram Curioso e Tiara de Nota Musical. De Meio: Borboletas Dançantes e Máscara de Sussurro Verde. De Baixo: Angeling de Estimação, Cabelo Semi-Longo (Prata), Cabelo Ondulado (Loiro), Cabelo Ondulado (Prata), Aura da Luz e Escuridão e Ventinho Bruto. De Capa: Voo de Baldur, Asa Aracnídea e Mochila Estudantil Roxa. E quatro que ocupam mais de uma posição: Cartola do Comilão (Topo e Baixo), Capuz de Gato Preto e Gato Lunar Preto para Iniciantes (Topo, Meio e Baixo).",
+      "Onze visuais que já estavam no catálogo trocaram de nome, porque o jogo trocou: Flores Delicadas virou Lírios Brancos, Florivela virou Coroa Krathong, Orelhas Felpudas virou Orelhas de Cheshire, Mochila do Aluno Esperto virou Mochila Estudantil Preta, e as seis miniaturas se ajeitaram (Mini Navi IA, Mini Agnes, Mini Devries, Mini Elena, Mini Elyumina, Mini Eisen). Nenhum visual saiu do catálogo, e nada mudou de lugar: personagens salvos e links compartilhados continuam valendo.",
+      "A lista de visuais de outros servidores caiu de 1.318 para 1.293. Dezenove saíram de lá porque agora dá para conseguir a peça jogando aqui — são justamente as que entraram no catálogo normal. As outras seis o jogo passou a nomear, mas sem trazer a arte junto: o nome existe e o desenho não, então não há o que mostrar.",
+    ],
+  },
+  {
     version: "0.21.0",
     date: "2026-12-03",
     changes: [
