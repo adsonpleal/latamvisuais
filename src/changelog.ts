@@ -14,6 +14,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.21.2",
+    date: "2026-12-10",
+    changes: [
+      "O catálogo ganhou 13 visuais, da segunda atualização do cliente em dois dias. De Topo: Vigia de Okolnir. De Meio: Brincos de Poring Azul, Máscara de Zumbi, Orelhas de Ninfa e Presilha de Trevo. De Baixo: Capa Angelical, Cachecol do Eremes (Azul), Gravata-Paletó, Peruca de Miyabi (Rosa) e Peruca Duas Cores. De Capa: Asas Esvoaçantes das Trevas, Meleira e Mochila de Patinha.",
+      "Cinco desses 13 são justamente os visuais que, na versão passada, o jogo tinha passado a nomear sem trazer o desenho junto: Orelhas de Ninfa, Vigia de Okolnir, Presilha de Trevo, Meleira e Mochila de Patinha. A atualização de hoje foi quase toda de arte — mais de 1.500 sprites — e a arte dessas cinco veio nela, então elas saíram do limbo e entraram no catálogo.",
+      "Um visual trocou de nome porque o jogo trocou: Laçarote Gigantesco agora é [Visual] Laçarote Vermelho. É só o nome, e nenhum visual saiu do catálogo nem mudou de posição: personagens salvos e links compartilhados continuam valendo. A lista de visuais de outros servidores caiu de 1.293 para 1.288 — as cinco que saíram de lá agora dá para conseguir jogando aqui, e são justamente cinco das que entraram no catálogo normal.",
+    ],
+  },
+  {
     version: "0.21.1",
     date: "2026-12-10",
     changes: [

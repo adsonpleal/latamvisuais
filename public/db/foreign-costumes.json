@@ -2,14 +2,14 @@
  "version": 1,
  "generatedAt": "2026-11-23",
  "counts": {
-  "iro": 812,
-  "krozero": 498,
-  "twro": 777,
+  "iro": 807,
+  "krozero": 496,
+  "twro": 772,
   "twrozero": 241,
-  "latam": 785,
-  "kro": 422,
-  "jro": 1058,
-  "thro": 414
+  "latam": 780,
+  "kro": 418,
+  "jro": 1053,
+  "thro": 411
  },
  "items": [
   {
@@ -10385,25 +10385,6 @@
    "itemId": 31636
   },
   {
-   "id": 10601706,
-   "name": "Costume Fluffy Angel Cape",
-   "view": 1706,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "_c_fluffy_angel_cape",
-   "nameOrigin": "iro",
-   "itemId": 31438
-  },
-  {
    "id": 10002883,
    "name": "Costume Fluffy Candy Long",
    "view": 2883,
@@ -12593,27 +12574,6 @@
    "sprite": "빛과어둠의날개",
    "nameOrigin": "thro",
    "itemId": 20587
-  },
-  {
-   "id": 10602003,
-   "name": "Costume Light Purple Miyabi Doll Hair",
-   "view": 2003,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "_c_miyabi_long_hair_lpp",
-   "nameOrigin": "iro",
-   "itemId": 31933
   },
   {
    "id": 10002415,
@@ -17426,25 +17386,6 @@
    "itemId": 400415
   },
   {
-   "id": 10602002,
-   "name": "Costume Suit Lapel",
-   "view": 2002,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_c_suit_sollar",
-   "nameOrigin": "iro",
-   "itemId": 31932
-  },
-  {
    "id": 10002555,
    "name": "Costume Sun God",
    "view": 2555,
@@ -18078,25 +18019,6 @@
    "sprite": "_c_twinkle_twin",
    "nameOrigin": "iro",
    "itemId": 420107
-  },
-  {
-   "id": 10602274,
-   "name": "Costume Twinkle Twin (Blue)",
-   "view": 2274,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_c_twinkle_twin_b",
-   "nameOrigin": "iro",
-   "itemId": 420150
   },
   {
    "id": 10602346,
@@ -19381,27 +19303,6 @@
    "sprite": "_지르타스인형",
    "nameOrigin": "iro",
    "itemId": 31562
-  },
-  {
-   "id": 10601951,
-   "name": "Costume Zombie Mask",
-   "view": 1951,
-   "slots": [
-    "mid"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "_zombiemask",
-   "nameOrigin": "iro",
-   "itemId": 31853
   },
   {
    "id": 10001209,
