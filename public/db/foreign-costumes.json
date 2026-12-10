@@ -2,14 +2,14 @@
  "version": 1,
  "generatedAt": "2026-11-23",
  "counts": {
-  "iro": 830,
-  "krozero": 513,
-  "twro": 796,
-  "twrozero": 249,
-  "latam": 804,
-  "kro": 437,
-  "jro": 1082,
-  "thro": 426
+  "iro": 812,
+  "krozero": 498,
+  "twro": 777,
+  "twrozero": 241,
+  "latam": 785,
+  "kro": 422,
+  "jro": 1058,
+  "thro": 414
  },
  "items": [
   {
@@ -291,24 +291,6 @@
    "itemId": 400093
   },
   {
-   "id": 10302818,
-   "name": "(服飾)仙女之耳",
-   "view": 2818,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origin": "krozero",
-   "origins": [
-    "jro",
-    "krozero",
-    "twro"
-   ],
-   "sprite": "_c_nymph_ear",
-   "nameOrigin": "twro",
-   "itemId": 401295
-  },
-  {
    "id": 10202556,
    "name": "(服飾)伊格尼斯狩獵帽(紅)",
    "view": 2556,
@@ -545,26 +527,6 @@
    "sprite": "_c_h_n_hat",
    "nameOrigin": "twro",
    "itemId": 410266
-  },
-  {
-   "id": 10650119,
-   "name": "(服飾)學生書包(紫)",
-   "view": 119,
-   "slots": [
-    "garment"
-   ],
-   "viewKind": "garment",
-   "origins": [
-    "iro",
-    "kro",
-    "latam",
-    "thro",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "c_school_bag_pu",
-   "nameOrigin": "twro",
-   "itemId": 20616
   },
   {
    "id": 10202343,
@@ -2025,26 +1987,6 @@
    "itemId": 420085
   },
   {
-   "id": 10302515,
-   "name": "[衣装] クローバーのヘアピン",
-   "view": 2515,
-   "slots": [
-    "mid"
-   ],
-   "viewKind": "headgear",
-   "origin": "krozero",
-   "origins": [
-    "jro",
-    "kro",
-    "krozero",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "_c_clover_hairpin",
-   "nameOrigin": "jro",
-   "itemId": 410312
-  },
-  {
    "id": 10602401,
    "name": "[衣装] くわえたタコ足",
    "view": 2401,
@@ -2539,27 +2481,6 @@
    "sprite": "_c_doram_headband",
    "nameOrigin": "jro",
    "itemId": 400727
-  },
-  {
-   "id": 10202146,
-   "name": "[衣装] ドラムなりきりフード(黒)",
-   "view": 2146,
-   "slots": [
-    "top",
-    "mid",
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origin": "kro",
-   "origins": [
-    "jro",
-    "kro",
-    "krozero",
-    "twro"
-   ],
-   "sprite": "_black_moon_cat",
-   "nameOrigin": "jro",
-   "itemId": 440009
   },
   {
    "id": 10600638,
@@ -3061,25 +2982,6 @@
    "itemId": 420553
   },
   {
-   "id": 10601993,
-   "name": "[衣装] ふんわりセミロング(シルバー)",
-   "view": 1993,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "jro",
-    "kro",
-    "krozero",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_c_fluffy_semi_long_sv",
-   "nameOrigin": "jro",
-   "itemId": 31922
-  },
-  {
    "id": 10602032,
    "name": "[衣装] ふんわりセミロング(桜)",
    "view": 2032,
@@ -3300,25 +3202,6 @@
    "itemId": 20383
   },
   {
-   "id": 10601421,
-   "name": "[衣装] マッドハッター",
-   "view": 1421,
-   "slots": [
-    "top",
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "jro",
-    "krozero",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_매드해터",
-   "nameOrigin": "jro",
-   "itemId": 31088
-  },
-  {
    "id": 10602376,
    "name": "[衣装] マッドハッターの帽子",
    "view": 2376,
@@ -3336,26 +3219,6 @@
    "sprite": "_c_mad_hatter_hat",
    "nameOrigin": "jro",
    "itemId": 400435
-  },
-  {
-   "id": 10601295,
-   "name": "[衣装] ミスティの茶色い猫耳",
-   "view": 1295,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "latam",
-    "twrozero"
-   ],
-   "sprite": "_갈색고양이귀",
-   "nameOrigin": "jro",
-   "itemId": 20198
   },
   {
    "id": 10101244,
@@ -4093,44 +3956,6 @@
    "sprite": "_c_rocking_short_bg",
    "nameOrigin": "jro",
    "itemId": 420667
-  },
-  {
-   "id": 10602030,
-   "name": "[衣装] ロングウェーブ(シルバー)",
-   "view": 2030,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "jro",
-    "kro",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_c_long_wave_sv",
-   "nameOrigin": "jro",
-   "itemId": 420035
-  },
-  {
-   "id": 10602029,
-   "name": "[衣装] ロングウェーブ(ブロンド)",
-   "view": 2029,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "_c_long_wave_bd",
-   "nameOrigin": "jro",
-   "itemId": 420034
   },
   {
    "id": 10602168,
@@ -6846,26 +6671,6 @@
    "itemId": 31422
   },
   {
-   "id": 10601666,
-   "name": "Costume Angeling Balloon",
-   "view": 1666,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "latam",
-    "thro",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "_c_tw_1st_balloon",
-   "nameOrigin": "iro",
-   "itemId": 31305
-  },
-  {
    "id": 10002291,
    "name": "Costume Angeling Mini-Me",
    "view": 2291,
@@ -7264,27 +7069,6 @@
    "sprite": "_c_baby_seal",
    "nameOrigin": "thro",
    "itemId": 420357
-  },
-  {
-   "id": 10650091,
-   "name": "Costume Baldr Wing",
-   "view": 91,
-   "slots": [
-    "garment"
-   ],
-   "viewKind": "garment",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "latam",
-    "thro",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "c_baldr_wing_tw",
-   "nameOrigin": "iro",
-   "itemId": 20607
   },
   {
    "id": 10650054,
@@ -9299,28 +9083,6 @@
    "itemId": 31145
   },
   {
-   "id": 10601816,
-   "name": "Costume Dancing Butterfly",
-   "view": 1816,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "latam",
-    "thro",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "_dancingbutterfly",
-   "nameOrigin": "iro",
-   "itemId": 31618
-  },
-  {
    "id": 10550305,
    "name": "Costume Dark Lord Aura",
    "view": 305,
@@ -9683,24 +9445,6 @@
    "sprite": "_도깨비모자",
    "nameOrigin": "iro",
    "itemId": 31628
-  },
-  {
-   "id": 10601593,
-   "name": "Costume Doram Head Hat",
-   "view": 1593,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "latam"
-   ],
-   "sprite": "_doram_head_hat",
-   "nameOrigin": "iro",
-   "itemId": 400182
   },
   {
    "id": 10050301,
@@ -11012,25 +10756,6 @@
    "itemId": 20530
   },
   {
-   "id": 10601653,
-   "name": "Costume Garden of Eden",
-   "view": 1653,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "_garden_of_eden",
-   "nameOrigin": "iro",
-   "itemId": 31388
-  },
-  {
    "id": 10002521,
    "name": "Costume Garden of Heaven",
    "view": 2521,
@@ -12006,28 +11731,6 @@
    "sprite": "_성스러운로사리오",
    "nameOrigin": "iro",
    "itemId": 20400
-  },
-  {
-   "id": 10350222,
-   "name": "Costume Honey Dipper",
-   "view": 222,
-   "slots": [
-    "garment"
-   ],
-   "viewKind": "garment",
-   "origin": "krozero",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "thro",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "c_honey_dipper",
-   "nameOrigin": "iro",
-   "itemId": 480450
   },
   {
    "id": 10600736,
@@ -14033,26 +13736,6 @@
    "itemId": 480060
   },
   {
-   "id": 10600607,
-   "name": "Costume Music Note Hairband",
-   "view": 607,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_악보머리띠",
-   "nameOrigin": "iro",
-   "itemId": 400259
-  },
-  {
    "id": 10601738,
    "name": "Costume MVP",
    "view": 1738,
@@ -14345,27 +14028,6 @@
    "itemId": 401283
   },
   {
-   "id": 10050240,
-   "name": "Costume Paw Backpack",
-   "view": 240,
-   "slots": [
-    "garment"
-   ],
-   "viewKind": "garment",
-   "origin": "iro",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "thro",
-    "twro"
-   ],
-   "sprite": "c_paw_bag",
-   "nameOrigin": "iro",
-   "itemId": 480487
-  },
-  {
    "id": 10600514,
    "name": "Costume Peacock Feather",
    "view": 514,
@@ -14509,24 +14171,6 @@
    "itemId": 480329
   },
   {
-   "id": 10601056,
-   "name": "Costume Phoenix Crown",
-   "view": 1056,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "latam",
-    "twro"
-   ],
-   "sprite": "_크림힐트의왕관",
-   "nameOrigin": "iro",
-   "itemId": 400103
-  },
-  {
    "id": 10002738,
    "name": "Costume Piamette Bonnet",
    "view": 2738,
@@ -14619,26 +14263,6 @@
    "sprite": "_벨의비둘기",
    "nameOrigin": "iro",
    "itemId": 20147
-  },
-  {
-   "id": 10601703,
-   "name": "Costume Pink Alice Wig",
-   "view": 1703,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "krozero",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "_alice_wig_pk",
-   "nameOrigin": "iro",
-   "itemId": 31407
   },
   {
    "id": 10650035,
@@ -15827,24 +15451,6 @@
    "itemId": 15881
   },
   {
-   "id": 10600583,
-   "name": "Costume Rose Crown",
-   "view": 583,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "krozero",
-    "latam"
-   ],
-   "sprite": "_청나라머리장식",
-   "nameOrigin": "iro",
-   "itemId": 20040
-  },
-  {
    "id": 10102454,
    "name": "Costume Rose Wave (Silver Blue)",
    "view": 2454,
@@ -15862,24 +15468,6 @@
    "sprite": "_c_rose_wave_svb",
    "nameOrigin": "iro",
    "itemId": 420276
-  },
-  {
-   "id": 10002822,
-   "name": "Costume Ruck Keeper",
-   "view": 2822,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origin": "iro",
-   "origins": [
-    "iro",
-    "jro",
-    "thro"
-   ],
-   "sprite": "_c_ruck_keeper",
-   "nameOrigin": "iro",
-   "itemId": 401303
   },
   {
    "id": 10600836,
@@ -19460,26 +19048,6 @@
    "itemId": 20516
   },
   {
-   "id": 10650101,
-   "name": "Costume Wings of Spider",
-   "view": 101,
-   "slots": [
-    "garment"
-   ],
-   "viewKind": "garment",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "latam",
-    "thro",
-    "twro"
-   ],
-   "sprite": "wing_of_spider",
-   "nameOrigin": "iro",
-   "itemId": 20613
-  },
-  {
    "id": 10450259,
    "name": "Costume Wings of the Immortal Lord",
    "view": 259,
@@ -21356,26 +20924,6 @@
    "itemId": 5589
   },
   {
-   "id": 10601263,
-   "name": "Lightning In Mouth",
-   "view": 1263,
-   "slots": [
-    "low"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "jro",
-    "krozero",
-    "latam",
-    "thro",
-    "twro",
-    "twrozero"
-   ],
-   "sprite": "_챰오브러프윈드",
-   "nameOrigin": "thro",
-   "itemId": 420320
-  },
-  {
    "id": 10601345,
    "name": "Loki's Assassin Mask",
    "view": 1345,
@@ -21617,24 +21165,6 @@
    "sprite": "_월야화모자",
    "nameOrigin": "iro",
    "itemId": 5214
-  },
-  {
-   "id": 10600563,
-   "name": "Mosquito Coil",
-   "view": 563,
-   "slots": [
-    "top"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "krozero",
-    "latam"
-   ],
-   "sprite": "_모기향",
-   "nameOrigin": "thro",
-   "itemId": 5586
   },
   {
    "id": 10602098,
@@ -22096,25 +21626,6 @@
    "sprite": "_까마귀모자",
    "nameOrigin": "thro",
    "itemId": 5530
-  },
-  {
-   "id": 10602289,
-   "name": "Rebel Pocket Watch",
-   "view": 2289,
-   "slots": [
-    "mid"
-   ],
-   "viewKind": "headgear",
-   "origins": [
-    "iro",
-    "jro",
-    "kro",
-    "krozero",
-    "latam"
-   ],
-   "sprite": "_rebel_pocket_watch",
-   "nameOrigin": "iro",
-   "itemId": 410185
   },
   {
    "id": 10600559,

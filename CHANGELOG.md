@@ -4,6 +4,65 @@ All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/); versioning is informal
 while pre-1.0.
 
+## [0.21.1] — 2026-12-10
+
+**Sync with the 2026-12-10 client patch.** ragassets republished its tables off
+the LATAM patch that moved the client's sequence 1608 → 1626 (490 files, among
+them `data/luafiles514`, so the renderer's baked id→sprite tables were rebaked
+upstream first — `ragassets@d3d9307` — before this sync ran). `items.json` went
+18304 → 18539.
+
+The catalogue goes **1280 → 1304**. Candidates off the item table were 1321 and
+`verify-previews.mjs` dropped 17 blank renders, so 24 rows ship. **No costume
+was removed** — all 17 pruned ids were new candidates, none a row that was
+shipping before — and no id, view, slot or sprite table moved on an existing
+row, so saved characters and shared links are unaffected.
+
+19 of the 24 are rows that until now sat in `foreign-costumes.json`, rendered
+from another server's mirror, and left it because the LATAM client names them
+today: 20616, 440009, 31922, 31088, 20198, 420035, 420034, 31305, 20607, 31618,
+400182, 31388, 400259, 400103, 31407, 20040, 20613, 420320 and 400167 (whose
+sprite the foreign list carried as iRO's "Mosquito Coil", view 563). The other
+five — 19688 Tiara de Flores Silvestres, 31669 Máscara de Sussurro Verde, 31720
+Cabeça de Vesper, 420151 Aura da Luz e Escuridão and 440006 Capuz de Gato Preto
+— are new item ids on a view the catalogue already drew under a different item
+(533, 458, 1827, 2273 and 1481 respectively), which is why they were never in
+the foreign list either.
+
+Eleven costumes were renamed by the client and the new names land: 19761 Flores
+Delicadas → [Visual] Lírios Brancos, 20575 [Visual] Mochila do Aluno Esperto →
+[Visual] Mochila Estudantil Preta, 31143 Florivela → [Visual] Coroa Krathong,
+31151 [Visual] Orelhas Felpudas → [Visual] Orelhas de Cheshire, 400525 Boina
+Selvagem Branca → [Visual] Boina Selvagem Branca, and the six minis, which drop
+the "Visual X Mini" word order for the bracketed prefix and in three cases are
+respelled: 400280 → [Visual] Mini Navi IA, 410145 → [Visual] Mini Agnes, 410146
+Debris → [Visual] Mini Devries, 410147 → [Visual] Mini Elena, 410148 Elumina →
+[Visual] Mini Elyumina, 410149 → [Visual] Mini Eisen. Nothing in the app keys
+off any of those strings.
+
+`foreign-costumes.json` goes **1318 → 1293**, 25 rows out and none in. 19 are
+the catalogue arrivals above. The remaining six are the documented
+`localizedSprites` rule firing on a sprite the client now names: five of them —
+401295 Orelhas de Ninfa, 401303 Vigia de Okolnir, 410312 Presilha de Trevo,
+480450 Meleira and 480487 Mochila de Patinha — are named here *without* the art,
+so they also render blank and were among the 17 `verify-previews` pruned. They
+were previewable from a mirror before this sync and now appear in neither list.
+Checked against the live renderer rather than taken from the verifier: views
+2818, 2822, 2515, garment 222 and garment 240 are byte-identical to the bare
+character across idle, walk and sit, while new views 2790, 1697, 341 and 533 all
+draw — the rebake is good and these five genuinely have no sprite in this
+client. The sixth, view 2289 (the foreign list's "Rebel Pocket Watch", upstream
+item 410185, whose own name is still null), left because 410796 "Presilha-Relógio
+Física" names that sprite — a physical headgear, not a costume, so it enters no
+catalogue. All six are the rule working as written; whether a named-but-artless
+item should keep its mirror preview is a question for `sync-foreign-costumes.mjs`,
+not for this sync.
+
+`stones.json` (31 graphic stones, 12 with a bundle, 6 of 8 Pegadas with a
+trail), `classes.json` (85) and `hair.json` came back byte-identical, as did the
+107 pet egg names — upstream's `classes` and `hair` row counts did not move in
+this patch either. 385 tests pass.
+
 ## [0.21.0] — 2026-12-03
 
 **The eyes can be recoloured.** A second fan-made control next to the skin tone,
