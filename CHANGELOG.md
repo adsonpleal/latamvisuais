@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/); versioning is informal
 while pre-1.0.
 
+## [0.21.3] — 2026-12-16
+
+**Analytics and a cookie notice.** `index.html` loads `lt.js` from
+`analytics.latam-tools.com.br`, the script every latam-tools site shares. It
+asks first: until the visitor accepts there is no cookie and no request. The top
+bar links to the privacy page, where the answer can be changed.
+
 ## [0.21.2] — 2026-12-10
 
 **Sync with the two 2026-12-10 client patches.** The LATAM client's patch

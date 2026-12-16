@@ -191,6 +191,9 @@ function Simulator({ db }: { db: Db }) {
           >
             {t.discordLink}
           </a>
+          <a className="topbar-action" href="https://latam-tools.com.br/privacidade" target="_blank" rel="noopener noreferrer">
+            {t.privacyLink}
+          </a>
           <ThemeSelect />
         </div>
       </header>

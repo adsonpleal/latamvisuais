@@ -14,6 +14,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.21.3",
+    date: "2026-12-16",
+    changes: [
+      "Novo aviso de cookies: com o seu aceite, o site registra como é usado e os erros que acontecem, para que sejam corrigidos mais rápido. Dá para recusar, e para mudar de ideia em Privacidade e cookies, no topo da página.",
+    ],
+  },
+  {
     version: "0.21.2",
     date: "2026-12-10",
     changes: [
