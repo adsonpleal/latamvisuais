@@ -3181,3 +3181,45 @@ button:disabled {
   color: var(--muted);
   padding: 1rem;
 }
+
+/* The cookie notice. Its words and behaviour come from lt.js, shared by every
+   latam-tools site; this dresses it in this one's: the box of .changelog-box and
+   the button of .topbar-action, so it follows the theme picker too. Both answers
+   get the same button, because refusing has to be as easy to see as accepting. */
+lt-consent::part(box) {
+  max-width: 560px;
+  padding: 1.1rem 1.25rem;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  color: var(--fg);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+lt-consent::part(link) {
+  color: var(--accent);
+}
+
+lt-consent::part(button) {
+  min-height: 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+lt-consent::part(button):hover {
+  background: var(--bg-inset);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+lt-consent::part(button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
