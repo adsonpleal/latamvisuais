@@ -16,6 +16,7 @@ export const t = {
   trackingTitle: "Acompanhar bugs e pedidos reportados",
   discordLink: "Discord",
   discordTitle: "Entre no servidor do Discord",
+  privacyLink: "Privacidade e cookies",
 
   playLink: "Explorar mapa",
   playTitle: "Caminhe com seu personagem por qualquer mapa de Ragnarok (experimental)",
