@@ -14,6 +14,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.21.4",
+    date: "2026-12-21",
+    changes: [
+      "O Mercenário masculino ganhou duas cores de roupa, uma azul e uma verde-oliva, que vieram na atualização do cliente desta segunda. São os dois últimos quadradinhos de \"Cor da roupa\".",
+      "Três visuais trocaram de nome, porque o jogo trocou: Capuz de Gato Preto agora é Capuz de Gatinho Preto, Gato Lunar Preto para Iniciantes agora é Touca Felina Preta, e Gorro de Leopardo ganhou o [Visual] na frente. É só o nome: nenhum visual entrou, saiu ou mudou de posição, e personagens salvos e links compartilhados continuam valendo.",
+    ],
+  },
+  {
     version: "0.21.3",
     date: "2026-12-16",
     changes: [
