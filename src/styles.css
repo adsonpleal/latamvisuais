@@ -461,6 +461,15 @@ body {
   border-color: #ece4ef;
 }
 
+/* A grid item's automatic minimum size is its min-content width, and the row of
+   saved characters has no ceiling: without this the panel widens to fit
+   fourteen numbers on one line — taking the page with it on a phone — instead
+   of letting .slot-bar-strip scroll them. Scoped to this panel rather than
+   .panel, which would change how the other two size themselves. */
+.panel-appearance {
+  min-width: 0;
+}
+
 /* The equipped/catalog panel wears the same pastel gradient as the appearance
    card (same 135deg direction). The item grid sits on a white card (like the
    hair styles) so the icons stay readable. */
@@ -733,18 +742,74 @@ button:disabled {
 }
 
 /* Save-slot switcher — numbered pill buttons sharing the catalog filter-chip
-   style. Equal width (flex: 1) so they fill the row; the active slot is a filled
-   accent pill. Theme variables handle dark mode (no overrides needed). */
+   style. The active slot is a filled accent pill. Theme variables handle dark
+   mode (no overrides needed).
+
+   Two boxes, not one: the numbers scroll sideways in .slot-bar-strip once there
+   are more than fit, while the three round controls sit outside it. The point
+   is "+" — a row with no ceiling will overflow, and a "+" inside the scroller
+   would be pushed off the end by the very slots it adds. */
 .slot-bar {
   display: flex;
+  align-items: flex-start;
   gap: 0.3rem;
+  /* Every pill in the row, numbers and controls alike, is this tall. Giving
+     them a height instead of vertical padding is what lets the strip below
+     reserve the scrollbar's space in a number it can compute. --slot-ring is
+     the room the focus outline needs above a pill, which the strip pads and the
+     controls beside it match so the two line up. */
+  --slot-pill-h: 1.8rem;
+  --slot-ring: 2px;
+}
+
+.slot-bar-strip {
+  flex: 1 1 auto;
+  /* Without this a flex item refuses to shrink below its content, and the row
+     would push the whole panel wide instead of scrolling. */
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+  overflow-x: auto;
+  /* A definite height, so the row does not grow the moment it overflows: the
+     scrollbar takes its 10-or-so pixels out of this box's slack instead of
+     adding them underneath, and the class picker below never jumps. Padding
+     can't do this — it is added to the scrollbar's space, not shared with it.
+     The 12px is the widest a "thin" bar gets on the engines that draw one, and
+     it is a min-height rather than a height so that an engine with a fatter bar
+     than that pushes the row taller instead of slicing the pills in half. */
+  min-height: calc(var(--slot-pill-h) + var(--slot-ring) + 12px);
+  padding-top: var(--slot-ring);
+  /* The standard pair, which Firefox and current Chromium both honour: a thin
+     bar on the row's own palette, with no track behind it and no arrow caps.
+     The ::-webkit rules below are the same bar for the engines that predate
+     scrollbar-color, which ignore these two lines. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.slot-bar-strip::-webkit-scrollbar {
+  height: 7px;
+}
+
+.slot-bar-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.slot-bar-strip::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--border);
 }
 
 .slot-pick {
-  flex: 1;
+  /* Grows to fill the row while the slots are few — six look exactly as they
+     always did — and never shrinks past a thumb-sized pill, which is what makes
+     the strip overflow rather than squeeze fourteen numbers into one line. */
+  flex: 1 0 auto;
+  min-width: 1.75rem;
+  height: var(--slot-pill-h);
   font-size: 0.82rem;
   font-weight: 600;
-  padding: 0.28rem 0;
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-inset);
@@ -764,17 +829,22 @@ button:disabled {
   color: #fff;
 }
 
-/* "Empty this character" — same pill as the slot numbers but icon-only and
-   never flex-grown, so it reads as an action closing the row rather than a
-   seventh slot. Disabled (and dimmed) while the slot is already empty. */
+/* The three row controls — add a character, drop the last one, empty the active
+   one. Same pill as the slot numbers but icon-only and never flex-grown, so
+   they read as actions closing the row rather than as further slots. Each is
+   dimmed while there is nothing for it to do. */
+.slot-add,
+.slot-drop,
 .slot-wipe {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 26px;
-  padding: 0.28rem 0;
-  margin-left: 0.15rem;
+  height: var(--slot-pill-h);
+  /* Matches the strip's focus-ring padding, so the controls line up with the
+     numbers rather than sitting that much higher. */
+  margin-top: var(--slot-ring);
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-inset);
@@ -782,11 +852,22 @@ button:disabled {
   transition: background 120ms, color 120ms, border-color 120ms;
 }
 
+.slot-add {
+  margin-left: 0.15rem;
+}
+
+.slot-add:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.slot-drop:hover:not(:disabled),
 .slot-wipe:hover:not(:disabled) {
   border-color: var(--danger);
   color: var(--danger);
 }
 
+.slot-drop:disabled,
 .slot-wipe:disabled {
   opacity: 0.35;
   cursor: default;
