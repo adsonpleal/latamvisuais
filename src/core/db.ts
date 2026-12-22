@@ -233,11 +233,6 @@ export function hatSprite(key: string): BuiltinSprite {
   return made;
 }
 
-/** Whether anything will actually be drawn for this stone. Three different
- *  mechanisms can supply it — a ".str" bundle, a footprint trail, or the client's
- *  own built-in effect table — and every caller wants the same answer, so it
- *  lives here rather than being spelled out at each call site (it had already
- *  drifted into three copies that disagreed). */
 /**
  * Every official server that has this costume, or nothing for a LATAM one.
  *
@@ -319,8 +314,23 @@ export function primaryOrigin(origins: string[], preferred?: string | null): str
   return origins[0] ?? null;
 }
 
-export function canPreview(stone: Stone): boolean {
-  return !!(stone.effect || stone.steps || stone.builtin);
+/** Whether anything will actually be drawn for this item. Five different
+ *  mechanisms can supply it — a body sprite, a ".str" bundle, a played
+ *  attachment, a footprint trail, or the client's own built-in effect table —
+ *  and every caller wants the same answer, so it lives here rather than being
+ *  spelled out at each call site (it had already drifted into three copies that
+ *  disagreed).
+ *
+ *  Answered from what the row holds rather than from a field saying so, because
+ *  three of those five arrive by a runtime merge (see `loadDb`): a costume the
+ *  catalogue ships bare today gains its effect the moment ragassets publishes
+ *  one, and nothing has to be resynced for this to stop saying "no preview".
+ *
+ *  Only a stone can carry the last two, and only a costume the first three, but
+ *  a Stone IS a Costume here and asking both ways costs one field read. */
+export function canPreview(item: Costume | Stone): boolean {
+  const stone = item as Stone;
+  return !!(item.view != null || item.effect || item.attachment || stone.steps || stone.builtin);
 }
 
 /** A "Pedra Gráfica" — the graphic-effect enchant the Loja Fashion puts INSIDE a
@@ -450,6 +460,30 @@ function bundleOf(row: HatEffectRow): Pick<Costume, "effect" | "attachment"> | n
  *  tools/verify-previews.mjs pruned it. Either way the effect is the whole
  *  costume, so the row is appended view-less — exactly the shape the
  *  /effects/index.json rows arrive in, which every surface already handles. */
+/** The committed catalogue with the effect-only costumes folded in.
+ *
+ *  Almost every one of these ids is absent from `costumes.json` — sync-db drops
+ *  whatever this catalogue claims, precisely so the costume arrives from here —
+ *  and those rows are simply appended. The overlap is the handful sync-db ships
+ *  bare because no ragassets catalogue had a bundle for them: when one gains a
+ *  bundle upstream, this file names it before the next sync regenerates
+ *  `costumes.json`, and appending blind would then put the costume in the
+ *  catalogue twice, under one id, with only one of the two drawing anything.
+ *
+ *  So the published row wins on the fields it carries and the committed row
+ *  keeps the rest — the same merge `withHatEffects` makes, for the same reason.
+ */
+export function withEffectCostumes(costumes: Costume[], rows: Costume[]): Costume[] {
+  const pending = new Map(rows.map((row) => [row.id, row]));
+  const out = costumes.map((costume) => {
+    const row = pending.get(costume.id);
+    if (!row) return costume;
+    pending.delete(costume.id);
+    return { ...costume, ...row };
+  });
+  return [...out, ...pending.values()];
+}
+
 export function withHatEffects(costumes: Costume[], rows: HatEffectRow[]): Costume[] {
   const pending = new Map(rows.filter(bundleOf).map((row) => [row.id, row]));
   const out = costumes.map((costume) => {
@@ -473,6 +507,8 @@ export async function loadDb(): Promise<Db> {
     // Effect-only costumes: auras, falling petals, spotlights — drawn by the
     // client's .str effect system rather than as a body sprite, so view-less,
     // and dropped from costumes.json by sync-db precisely because they are here.
+    // The ones this file does NOT list stay in costumes.json instead, bare, so
+    // that a costume with no bundle is still findable — see withEffectCostumes.
     ragCatalogue<Costume>("index"),
     // Hat-effect costumes: the ones that play an effect *as well as* drawing
     // their own sprite, plus the few that are nothing but the effect. A
@@ -487,7 +523,7 @@ export async function loadDb(): Promise<Db> {
     fetchJson<ForeignDb>("db/foreign-costumes.json").catch(() => ({ items: [] })),
   ]);
   const items = withHatEffects(
-    [...costumes.items, ...effects.items, ...foreign.items],
+    withEffectCostumes([...costumes.items, ...foreign.items], effects.items),
     hatEffects.items,
   ).sort((a, b) => a.name.localeCompare(b.name, "pt-BR") || a.id - b.id);
   const stoneItems: Stone[] = stones.items

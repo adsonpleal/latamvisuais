@@ -249,7 +249,31 @@ export function buildHair(rawHair) {
 // opposite — those costumes keep their sprite and only gain an effect to play
 // over it — and src/core/db.ts merges it at runtime (see its `HatEffectRow` for
 // why there and not here). Its ids must never reach `effectIds`: that would
-// delete 17 working costumes from the catalogue.
+// delete 17 working costumes from the catalogue. They reach `hatEffectIds`
+// instead, which answers only "does ragassets already publish an effect for
+// this id" and never drops a row that has a view of its own.
+//
+// What is left over is a costume the client says is an effect — "Exibe efeito
+// gráfico que pode ser desligado com /effect" — and that NO ragassets catalogue
+// carries. Eleven of them today, 480298 "[Visual] Aura das Maravilhas" among
+// them (issue 3hb9i6JokQtbY4tIdDVH). They reach that dead end by two roads: four
+// have no view at all, and seven carry a view whose sprite draws nothing, the
+// way 480097 "Aura Nevada" does — the difference between those seven and Aura
+// Nevada being only that ragassets got a bundle out of the client for her.
+//
+// Both roads used to end with the costume in no catalogue at all, so the one
+// place a player can look an effect costume up did not have it: searching the
+// name found nothing, which reads as "this visual does not exist" rather than
+// "we cannot draw it". They are kept view-less instead — tools/verify-previews
+// strips the view off the seven once it has measured that it draws nothing —
+// and the app marks them as having no preview, the same treatment the graphic
+// stones with no bundle already get.
+//
+// Such a row carries nothing but what the item table says (id, name, slots).
+// Whether it can be previewed is never written down: it is read at runtime from
+// what the row ended up with, so a bundle ragassets publishes tomorrow upgrades
+// the row through the merges in src/core/db.ts, with no sync commit and no
+// field here to go stale.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
@@ -319,7 +343,21 @@ export function slotsFromDesc(desc) {
   return slots;
 }
 
-export function buildCostumes(rawItems, effectIds = new Set()) {
+// The client's own statement that an item's visual IS a graphic effect:
+// "Exibe efeito gráfico que pode ser desligado com /effect." The note is never
+// broken up by a colour code, so it is read off the raw description.
+//
+// It is what lets a view-less costume be told apart from the "invisible" gear —
+// 19602 "[Visual] Chapéu Invisível" and its four siblings, whose whole purpose
+// is to draw nothing and which carry no such note. A costume that promises an
+// effect and has no bundle to play is missing something; one that promises
+// nothing is not, and must stay out of the catalogue.
+//
+// Shared with the graphic stones below, which carry the same sentence plus a
+// wording of their own.
+export const EFFECT_NOTE = /(desligado|desativado) com \/effect/i;
+
+export function buildCostumes(rawItems, effectIds = new Set(), hatEffectIds = new Set()) {
   const out = [];
   for (const raw of rawItems) {
     const it = applyItemTextOverride(raw);
@@ -328,12 +366,24 @@ export function buildCostumes(rawItems, effectIds = new Set()) {
     if (HIDDEN_COSTUMES.has(it.id)) continue;
     // Served by /effects/index.json instead — see the note above.
     if (effectIds.has(it.id)) continue;
+    const promisesEffect = EFFECT_NOTE.test(it.description ?? "");
     // `spriteView`, not `view`: the latter is the literal `ClassNum`, which many
     // newer costumes ship as 0. ragassets recovers those from the item's
     // resource name via the client's accessory/robe name tables and publishes
     // the result here, so this is the field the renderer can actually draw with.
-    if (!(it.spriteView > 0)) continue;
+    if (!(it.spriteView > 0)) {
+      if (promisesEffect && !hatEffectIds.has(it.id)) {
+        out.push({ id: it.id, name: it.name, slots: it.equipSlots });
+      }
+      continue;
+    }
     const item = { id: it.id, name: it.name, slots: it.equipSlots, view: it.spriteView };
+    // Read and removed by tools/verify-previews.mjs, never shipped: it is the
+    // client's claim that this costume has an effect, which is the difference
+    // between a view that renders blank because the costume IS an effect and one
+    // that renders blank because the catalogue should not have had it. Only that
+    // tool can tell the two apart, and only this one can read the description.
+    if (promisesEffect) item.effectNote = true;
     // Which of the two sprite tables the view really lives in. Normally it
     // follows the slot (robe for Capa, accessory for the head slots), so record
     // it only where upstream disagrees: "[Visual] Escudo Petulante" equips in
@@ -415,7 +465,7 @@ const STONE_SLOT = { topo: "top", meio: "mid", baixo: "low", capa: "garment" };
 // The client currently spells one footprint as "(Capa" without the closing ")".
 const STONE_SUFFIX = /\((Topo|Meio|Baixo|Capa)\)?\s*$/i;
 const STONE_PREFIX = /^Pedra (Gr[áa]fica|de Pegada)\s*:/i;
-const STONE_NOTE = /(desligado|desativado) com \/effect|para aplicar este efeito/i;
+const STONE_NOTE = new RegExp(`${EFFECT_NOTE.source}|para aplicar este efeito`, "i");
 // The half of STONE_PREFIX that only the footprints carry — see buildStones.
 const FOOTPRINT_PREFIX = /^Pedra de Pegada\s*:/i;
 
@@ -481,16 +531,18 @@ async function main(argv) {
   const outDir = resolve(args.out ?? DEFAULT_OUT);
   mkdirSync(outDir, { recursive: true });
 
-  const [rawClasses, rawHair, rawItems, effectIds, stoneEffects, footprints] = await Promise.all([
-    ...["classes", "hair", "items"].map((n) => loadTable(n, args)),
-    loadEffectIds(args),
-    loadStoneEffects(args),
-    loadFootprints(args),
-  ]);
+  const [rawClasses, rawHair, rawItems, effectIds, hatEffectIds, stoneEffects, footprints] =
+    await Promise.all([
+      ...["classes", "hair", "items"].map((n) => loadTable(n, args)),
+      loadEffectIds(args),
+      loadHatEffectIds(args),
+      loadStoneEffects(args),
+      loadFootprints(args),
+    ]);
 
   const classes = buildClasses(rawClasses, CLASS_CATALOG);
   const hair = buildHair(rawHair);
-  const costumes = buildCostumes(rawItems, effectIds);
+  const costumes = buildCostumes(rawItems, effectIds, hatEffectIds);
   const stones = buildStones(rawItems, stoneEffects, footprints);
 
   // Compact JSON (no pretty-print) keeps the bundled files small.
@@ -509,7 +561,12 @@ async function main(argv) {
   console.log(`\nWrote ${outDir}:`);
   console.log(`  classes.json  — ${classes.length} classes`);
   console.log(`  hair.json     — ${styleCounts} styles`);
-  console.log(`  costumes.json — ${costumes.length} costumes (before verify-previews)`);
+  const bare = costumes.filter((c) => c.view == null).length;
+  console.log(
+    `  costumes.json — ${costumes.length} costumes (before verify-previews), ` +
+      `${bare} of them effects with no bundle and no sprite ` +
+      `(verify-previews finds the rest)`,
+  );
   const feet = stones.filter((s) => s.footprint);
   console.log(
     `  stones.json   — ${stones.length} graphic stones ` +
@@ -582,6 +639,42 @@ export async function loadEffectIds(args) {
       process.exit(1);
     }
     doc = await res.json();
+  }
+  return new Set((doc.items ?? []).map((i) => i.id));
+}
+
+// The ids in /effects/hat_effects.json — read for one question only: does
+// ragassets already publish an effect for this costume? A view-less costume it
+// answers yes for needs no row here, because src/core/db.ts appends one from
+// that catalogue (see its HatEffectRow). A row for it would be a second copy of
+// the same costume saying the opposite about whether it can be drawn.
+//
+// Deliberately a different Set from loadEffectIds', and never merged with it:
+// that one DELETES whatever it names, and this file names 17 costumes whose
+// sprite must stay.
+//
+// Non-fatal, like the stone indexes below: without it the view-less hat-effect
+// costumes gain a bare row here, which core/db.ts then merges its own effect
+// onto. A duplicate is what fails loud; this is just an extra row that heals.
+export async function loadHatEffectIds(args) {
+  const at = args.input
+    ? join(resolve(args.input), "..", "effects", "hat_effects.json")
+    : new URL("../effects/hat_effects.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
+  let doc;
+  try {
+    if (args.input) {
+      if (!existsSync(at)) throw new Error(`not found: ${at}`);
+      console.log(`Reading ${at}`);
+      doc = JSON.parse(readFileSync(at, "utf8"));
+    } else {
+      console.log(`Fetching ${at}`);
+      const res = await fetch(at);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      doc = await res.json();
+    }
+  } catch (err) {
+    console.warn(`  ! no hat effects (${err.message}) — their costumes get a bare row`);
+    return new Set();
   }
   return new Set((doc.items ?? []).map((i) => i.id));
 }

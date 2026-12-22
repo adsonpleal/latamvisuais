@@ -2860,6 +2860,19 @@ button:disabled {
   text-decoration-style: solid;
 }
 
+/* "sem prévia" — the costume this row names is only a graphic effect and the
+   game ships no drawing of it. Dotted like the id beside it because it, too,
+   has more to say on hover, and it has to take the pointer to say it: the pick
+   button is stretched over the whole row above this text. */
+.catalog-row-note {
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
 .catalog-row-market {
   position: relative;
   z-index: 2;

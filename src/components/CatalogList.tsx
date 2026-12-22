@@ -234,6 +234,23 @@ export function CatalogList({ items, cursorId, isOn, onPick, pickSignal }: Props
                     ("stone" in item
                       ? `${t.stoneLabel}${stoneNote(item)}`
                       : item.slots.map((s) => t.slotNames[s]).join(" + "))}
+                  {/* A costume nothing can draw says so here, where a stone in
+                      the same position says it through stoneNote. The row is in
+                      the list at all so that searching the name finds the item
+                      and learns what it is — which only works if the row is
+                      honest about there being nothing to look at. */}
+                  {!("stone" in item) && !canPreview(item) && (
+                    <>
+                      {" · "}
+                      <span
+                        className="catalog-row-note"
+                        data-tip={t.costumeNoPreview}
+                        aria-label={t.costumeNoPreview}
+                      >
+                        {t.costumeNoPreviewShort}
+                      </span>
+                    </>
+                  )}
                   {names.map((name) => (
                     <span key={name} className="catalog-origin" data-tip={originsTip(servers)}>
                       {name}

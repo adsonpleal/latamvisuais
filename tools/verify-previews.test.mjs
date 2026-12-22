@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { viewKindOf } from "../src/core/db";
 import { ACTIONS, CANVAS } from "../src/core/state";
-import { DIRECTIONS, POSES, equipFrag, visibleFrame } from "./verify-previews.mjs";
+import { DIRECTIONS, POSES, equipFrag, publicRow, visibleFrame } from "./verify-previews.mjs";
 
 const typeOf = (pose) => POSES.find(([name]) => name === pose)[1];
 
@@ -90,10 +90,28 @@ describe("visibleFrame", () => {
     expect(await visibleFrame(costume(), hashOf)).toBeNull();
   });
 
-  it("reports a view-less costume as blank without rendering anything", async () => {
+  it("reports a view-less costume as having no sprite, without rendering anything", async () => {
+    // Not "blank": sync-db emits such a row for an effect costume ragassets has
+    // no bundle for, and there is nothing to equip, so nothing was measured.
+    // Calling it blank would throw out the rows that exist to say an effect is
+    // there and cannot be drawn.
     const { hashOf, calls } = stubRenderer(["idle"]);
-    expect(await visibleFrame(costume({ view: undefined }), hashOf)).toBeNull();
+    expect(await visibleFrame(costume({ view: undefined }), hashOf)).toBe("no-sprite");
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("publicRow", () => {
+  it("drops effectNote, which only crosses from sync-db to this tool", () => {
+    expect(publicRow(costume({ effectNote: true, viewKind: "garment" })))
+      .toEqual({ id: 1, name: "test", slots: ["top"], view: 10, viewKind: "garment" });
+  });
+
+  it("leaves out a view and a viewKind the row does not have", () => {
+    // What a costume with nothing to draw ships as: the absence of a view is the
+    // whole statement, and src/core/db.ts's canPreview reads it as one.
+    expect(publicRow(costume({ view: undefined })))
+      .toEqual({ id: 1, name: "test", slots: ["top"] });
   });
 });
 

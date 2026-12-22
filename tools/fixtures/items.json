@@ -316,7 +316,7 @@
   "viewKind": null,
   "equipSlots": [],
   "costume": false
- },
+ },
  {
   "id": 420382,
   "name": "[Visual] Escudo Poenitentia",
@@ -346,6 +346,38 @@
   "viewKind": null,
   "equipSlots": [
    "mid"
+  ],
+  "costume": true
+ },
+ {
+  "id": 19602,
+  "name": "[Visual] Chapéu Invisível",
+  "slots": 0,
+  "aegisName": "C_Invisible_Cap",
+  "resourceName": "인비지블캡",
+  "description": "Chapéu banhado em uma tintura mágica, invisível aos olhos dos mortais.\n--------------------------\n^008080Torna seu Equipamento para Cabeça (Topo) invisível.^000000\n--------------------------\nTipo: ^777777Visual^000000\nEquipa em: ^777777Topo^000000\nPeso: ^7777770^000000\nNível necessário: ^7777771^000000\nClasses: ^777777Todas^000000",
+  "view": 0,
+  "spriteView": 0,
+  "spriteBlank": false,
+  "viewKind": null,
+  "equipSlots": [
+   "top"
+  ],
+  "costume": true
+ },
+ {
+  "id": 480298,
+  "name": "[Visual] Aura das Maravilhas",
+  "slots": 0,
+  "aegisName": "C_MCircle_Wonderland",
+  "resourceName": "MCircle_Wonderland",
+  "description": "Aura mágica que emana todas as belezas de um país maravilhoso. Quando usá-la, você se perguntará: O que o corvo e uma escrivaninha têm em comum?\n--------------------------\n^008080Exibe efeito gráfico que pode ser desligado com /effect.^000000\n--------------------------\nTipo: ^777777Visual^000000\nEquipa em: ^777777Capa^000000\nPeso: ^7777770^000000\nNível necessário: ^7777771^000000\nClasses: ^777777Todas^000000",
+  "view": 0,
+  "spriteView": 0,
+  "spriteBlank": false,
+  "viewKind": null,
+  "equipSlots": [
+   "garment"
   ],
   "costume": true
  }
