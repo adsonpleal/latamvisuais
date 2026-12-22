@@ -2845,7 +2845,12 @@ button:disabled {
 }
 
 /* The id reads as what it is — a link to the item's Divine-Pride page. */
-.catalog-row-id {
+/* The two bits of the meta line that have more to say than they show — the id
+   links out, the note explains itself on hover. Both have to climb out of the
+   pick button stretched over the whole row to be reachable at all, and the
+   dotted underline is what advertises that there is something there. */
+.catalog-row-id,
+.catalog-row-note {
   pointer-events: auto;
   position: relative;
   z-index: 2;
@@ -2858,19 +2863,6 @@ button:disabled {
 .catalog-row-id:hover {
   color: var(--accent);
   text-decoration-style: solid;
-}
-
-/* "sem prévia" — the costume this row names is only a graphic effect and the
-   game ships no drawing of it. Dotted like the id beside it because it, too,
-   has more to say on hover, and it has to take the pointer to say it: the pick
-   button is stretched over the whole row above this text. */
-.catalog-row-note {
-  pointer-events: auto;
-  position: relative;
-  z-index: 2;
-  text-decoration: underline;
-  text-decoration-style: dotted;
-  text-underline-offset: 2px;
 }
 
 .catalog-row-market {

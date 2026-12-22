@@ -460,6 +460,10 @@ function bundleOf(row: HatEffectRow): Pick<Costume, "effect" | "attachment"> | n
  *  tools/verify-previews.mjs pruned it. Either way the effect is the whole
  *  costume, so the row is appended view-less — exactly the shape the
  *  /effects/index.json rows arrive in, which every surface already handles. */
+export function withHatEffects(costumes: Costume[], rows: HatEffectRow[]): Costume[] {
+  return mergeById(costumes, rows.filter(bundleOf), bundleOf);
+}
+
 /** The committed catalogue with the effect-only costumes folded in.
  *
  *  Almost every one of these ids is absent from `costumes.json` — sync-db drops
@@ -470,30 +474,37 @@ function bundleOf(row: HatEffectRow): Pick<Costume, "effect" | "attachment"> | n
  *  `costumes.json`, and appending blind would then put the costume in the
  *  catalogue twice, under one id, with only one of the two drawing anything.
  *
- *  So the published row wins on the fields it carries and the committed row
- *  keeps the rest — the same merge `withHatEffects` makes, for the same reason.
- */
+ *  What such a row is here to add is the bundle and nothing else, exactly as a
+ *  hat effect is, so it is projected down to that: the committed name wins for
+ *  the same reason it does above. */
 export function withEffectCostumes(costumes: Costume[], rows: Costume[]): Costume[] {
+  return mergeById(costumes, rows, (row) => (row.effect ? { effect: row.effect } : null));
+}
+
+/** Fold ragassets' rows into the committed catalogue by item id: a costume that
+ *  is already there gains what `project` reads off the row and keeps everything
+ *  else, and a row with no costume to join is appended with the name and slots
+ *  it carries.
+ *
+ *  The one merge both published catalogues get. They mean opposite things about
+ *  the sprite (see `HatEffectRow`) and they project different fields, but which
+ *  side wins is not a question either of them should be answering on its own —
+ *  it was answered twice, in opposite directions, while this was written out
+ *  once per catalogue. */
+function mergeById<Row extends { id: number; name: string; slots: Slot[] }>(
+  costumes: Costume[],
+  rows: Row[],
+  project: (row: Row) => Partial<Costume> | null,
+): Costume[] {
   const pending = new Map(rows.map((row) => [row.id, row]));
   const out = costumes.map((costume) => {
     const row = pending.get(costume.id);
     if (!row) return costume;
     pending.delete(costume.id);
-    return { ...costume, ...row };
-  });
-  return [...out, ...pending.values()];
-}
-
-export function withHatEffects(costumes: Costume[], rows: HatEffectRow[]): Costume[] {
-  const pending = new Map(rows.filter(bundleOf).map((row) => [row.id, row]));
-  const out = costumes.map((costume) => {
-    const row = pending.get(costume.id);
-    if (!row) return costume;
-    pending.delete(costume.id);
-    return { ...costume, ...bundleOf(row) };
+    return { ...costume, ...project(row) };
   });
   for (const row of pending.values()) {
-    out.push({ id: row.id, name: row.name, slots: row.slots, ...bundleOf(row) });
+    out.push({ id: row.id, name: row.name, slots: row.slots, ...project(row) });
   }
   return out;
 }

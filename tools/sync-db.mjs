@@ -614,40 +614,58 @@ export async function loadTable(name, args) {
   return res.json();
 }
 
-// The ids of the effect-only costumes, so buildCostumes can leave them to
-// /effects/index.json. It sits next to /raw rather than inside it, in both
-// layouts: over HTTP it's a sibling path, and `--input <resources>/raw` means
-// the file is `<resources>/effects/index.json`. Failing loud beats shipping a
-// catalogue with an item in it twice.
-export async function loadEffectIds(args) {
+// One of ragassets' /effects catalogues, as its `items` array.
+//
+// They sit next to /raw rather than inside it, in both layouts: over HTTP a
+// sibling path, and `--input <resources>/raw` means `<resources>/effects/<file>`.
+// That convention is written here once because it was written once per
+// catalogue, and the four of them have to agree on it.
+//
+// `fatal` is the only thing that really differs between them, and it is a
+// statement about the damage a miss does rather than about the file. A missing
+// index.json puts costumes in the catalogue twice, so the sync must die; a
+// missing bundle list only costs a preview, and `whenMissing` says in the
+// warning what is lost.
+async function loadEffectsFile(args, file, { fatal = false, whenMissing = "" } = {}) {
   const at = args.input
-    ? join(resolve(args.input), "..", "effects", "index.json")
-    : new URL("../effects/index.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  if (args.input) {
-    if (!existsSync(at)) {
-      console.error(`not found: ${at}`);
+    ? join(resolve(args.input), "..", "effects", file)
+    : new URL(`../effects/${file}`, `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
+  try {
+    let doc;
+    if (args.input) {
+      if (!existsSync(at)) throw new Error(`not found: ${at}`);
+      console.log(`Reading ${at}`);
+      doc = JSON.parse(readFileSync(at, "utf8"));
+    } else {
+      console.log(`Fetching ${at}`);
+      const res = await fetch(at);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      doc = await res.json();
+    }
+    return doc.items ?? [];
+  } catch (err) {
+    if (fatal) {
+      console.error(`${err.message} (${at})`);
       process.exit(1);
     }
-    console.log(`Reading ${at}`);
-    doc = JSON.parse(readFileSync(at, "utf8"));
-  } else {
-    console.log(`Fetching ${at}`);
-    const res = await fetch(at);
-    if (!res.ok) {
-      console.error(`HTTP ${res.status} fetching ${at}`);
-      process.exit(1);
-    }
-    doc = await res.json();
+    console.warn(`  ! ${err.message} — ${whenMissing}`);
+    return [];
   }
-  return new Set((doc.items ?? []).map((i) => i.id));
+}
+
+// The ids of the effect-only costumes, so buildCostumes can leave them to
+// /effects/index.json. Failing loud beats shipping a catalogue with an item in
+// it twice.
+export async function loadEffectIds(args) {
+  const items = await loadEffectsFile(args, "index.json", { fatal: true });
+  return new Set(items.map((i) => i.id));
 }
 
 // The ids in /effects/hat_effects.json — read for one question only: does
 // ragassets already publish an effect for this costume? A view-less costume it
-// answers yes for needs no row here, because src/core/db.ts appends one from
-// that catalogue (see its HatEffectRow). A row for it would be a second copy of
-// the same costume saying the opposite about whether it can be drawn.
+// answers yes for needs no row in costumes.json, because src/core/db.ts appends
+// one from that catalogue (see its HatEffectRow). A row for it would be a second
+// copy of the same costume saying the opposite about whether it can be drawn.
 //
 // Deliberately a different Set from loadEffectIds', and never merged with it:
 // that one DELETES whatever it names, and this file names 17 costumes whose
@@ -657,95 +675,42 @@ export async function loadEffectIds(args) {
 // costumes gain a bare row here, which core/db.ts then merges its own effect
 // onto. A duplicate is what fails loud; this is just an extra row that heals.
 export async function loadHatEffectIds(args) {
-  const at = args.input
-    ? join(resolve(args.input), "..", "effects", "hat_effects.json")
-    : new URL("../effects/hat_effects.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  try {
-    if (args.input) {
-      if (!existsSync(at)) throw new Error(`not found: ${at}`);
-      console.log(`Reading ${at}`);
-      doc = JSON.parse(readFileSync(at, "utf8"));
-    } else {
-      console.log(`Fetching ${at}`);
-      const res = await fetch(at);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      doc = await res.json();
-    }
-  } catch (err) {
-    console.warn(`  ! no hat effects (${err.message}) — their costumes get a bare row`);
-    return new Set();
-  }
-  return new Set((doc.items ?? []).map((i) => i.id));
+  const items = await loadEffectsFile(args, "hat_effects.json", {
+    whenMissing: "their costumes get a bare row",
+  });
+  return new Set(items.map((i) => i.id));
 }
 
 // Which ragassets effect bundle draws each graphic stone, from
-// /effects/stones.json — the same directory (and the same shape) as the
-// effect-costume index next to it: `{ items: [{ id, effect }] }`.
+// /effects/stones.json — the same shape as the effect-costume index next to it:
+// `{ items: [{ id, effect }] }`.
 //
 // Only ragassets can know this: the link runs from the stone through the
 // client's hat-effect table to a ".str" under data/texture/effect/, none of
-// which is in the item table this repo reads. So it is optional here and, unlike
-// loadEffectIds, a miss is NOT fatal — the stones still ship, just without an
-// effect key, and the app says they have no preview. (loadEffectIds must fail
-// loud because a missing index puts costumes in the catalogue twice; missing
-// stone effects only cost the map preview.)
+// which is in the item table this repo reads. So a miss is not fatal — the
+// stones still ship, just without an effect key, and the app says they have no
+// preview.
 export async function loadStoneEffects(args) {
-  const at = args.input
-    ? join(resolve(args.input), "..", "effects", "stones.json")
-    : new URL("../effects/stones.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  try {
-    if (args.input) {
-      if (!existsSync(at)) throw new Error(`not found: ${at}`);
-      console.log(`Reading ${at}`);
-      doc = JSON.parse(readFileSync(at, "utf8"));
-    } else {
-      console.log(`Fetching ${at}`);
-      const res = await fetch(at);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      doc = await res.json();
-    }
-  } catch (err) {
-    console.warn(`  ! no stone effects (${err.message}) — stones ship without a preview`);
-    return new Map();
-  }
-  return new Map((doc.items ?? []).filter((i) => i.effect).map((i) => [i.id, i.effect]));
+  const items = await loadEffectsFile(args, "stones.json", {
+    whenMissing: "stones ship without a preview",
+  });
+  return new Map(items.filter((i) => i.effect).map((i) => [i.id, i.effect]));
 }
 
 // The footprint stones: which of them the client draws per footstep, and — once
-// ragassets has bundled the .str — how. Read from /effects/footprints.json, a
-// sibling of the two indexes above:
+// ragassets has bundled the .str — how. Read from /effects/footprints.json:
 //   { items: [{ id, bottomLeft, bottomRight, topLeft, topRight,
 //               scaleBottom, scaleTop, heightTop, stride, gap, adjustAngle }] }
 //
-// Optional and non-fatal for the same reason as loadStoneEffects: without it the
-// footprints still ship, they just have no trail to draw. A row with no
-// `bottomLeft` still marks the stone as a footprint — that alone is worth having,
-// because "appears when you walk, not extracted yet" and "an effect compiled into
-// the client that nothing can ever draw" look identical downstream otherwise, and
-// the app says something different for each.
+// A row with no `bottomLeft` still marks the stone as a footprint — that alone
+// is worth having, because "appears when you walk, not extracted yet" and "an
+// effect compiled into the client that nothing can ever draw" look identical
+// downstream otherwise, and the app says something different for each.
 export async function loadFootprints(args) {
-  const at = args.input
-    ? join(resolve(args.input), "..", "effects", "footprints.json")
-    : new URL("../effects/footprints.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  try {
-    if (args.input) {
-      if (!existsSync(at)) throw new Error(`not found: ${at}`);
-      console.log(`Reading ${at}`);
-      doc = JSON.parse(readFileSync(at, "utf8"));
-    } else {
-      console.log(`Fetching ${at}`);
-      const res = await fetch(at);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      doc = await res.json();
-    }
-  } catch (err) {
-    console.warn(`  ! no footprints (${err.message}) — the Pegadas ship without a trail`);
-    return new Map();
-  }
-  return new Map((doc.items ?? []).map((i) => [i.id, { steps: i.bottomLeft ? stepsOf(i) : null }]));
+  const items = await loadEffectsFile(args, "footprints.json", {
+    whenMissing: "the Pegadas ship without a trail",
+  });
+  return new Map(items.map((i) => [i.id, { steps: i.bottomLeft ? stepsOf(i) : null }]));
 }
 
 /** The render half of a footprints.json row, without the id. Listed field by
