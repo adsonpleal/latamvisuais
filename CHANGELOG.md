@@ -4,6 +4,35 @@ All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/); versioning is informal
 while pre-1.0.
 
+## [0.21.4] — 2026-12-21
+
+**Sync with client patch seq 1652.** `/raw/items.json` went 18556 → 18618, but
+none of the 62 new rows is a costume the body preview can draw: the candidates
+stay at 1329, `verify-previews.mjs` drops 12 as blank, and the catalogue stays at
+**1317**. No costume was added or removed.
+
+What did change:
+
+- **Male Assassin (`JT_ASSASSIN`, job 12) has 6 clothes palettes, up from 4.**
+  `bodyPalette` 4 and 5 each render differently from every other palette, and 6
+  falls back to the default, so the new count is right. The sampled swatch for
+  indices 0 and 1 also moved, `#d29f85` → `#cb9880`. Indices 2 and 3 keep their
+  swatches, so a saved clothes colour keeps its index. The female Assassin and
+  every other class are unchanged.
+- **Three renames, same views and same slots:** 20196 Gorro de Leopardo →
+  [Visual] Gorro de Leopardo, 440006 [Visual] Capuz de Gato Preto → [Visual]
+  Capuz de Gatinho Preto, 440009 [Visual] Gato Lunar Preto para Iniciantes →
+  [Visual] Touca Felina Preta.
+
+The 12 pruned rows are 5914, 18741, 18742, 18744, 19679, 20246, 20281, 20990,
+31819, 410051, 420195 and 420242. None was in the catalogue before. Re-measured
+apart from the verifier, on two classes, each matches the bare character in all
+104 frames, with no failed requests. Upstream's `spriteBlank` is `true` for only
+two of them (5914 and 31819), so that flag can't stand in for the verifier.
+
+`foreign-costumes.json` (1288), `stones.json` (31), `hair.json` and the 107
+pet-egg names in `src/sim/pets.ts` came out with no content change.
+
 ## [0.21.3] — 2026-12-16
 
 **Analytics and a cookie notice.** `index.html` loads `lt.js` from
