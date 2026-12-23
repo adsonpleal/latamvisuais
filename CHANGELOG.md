@@ -6,7 +6,7 @@ while pre-1.0.
 
 ## [0.22.1] — 2026-12-23
 
-**The effect costumes nothing can draw are in the catalogue now, marked.**
+**Nine missing effect costumes are in the catalogue, marked as not drawable yet.**
 Reported from the board: 480298 *[Visual] Aura das Maravilhas* "não consta no
 Database para você olhar como ficaria no char"
 ([3hb9i6JokQtbY4tIdDVH](https://issues.latam-tools.com.br/t/3hb9i6JokQtbY4tIdDVH)).
