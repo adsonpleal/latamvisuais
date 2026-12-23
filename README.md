@@ -85,6 +85,13 @@ slot) to keep it; opening or editing the preview never overwrites saved slots.
 Click a character number to return to its saved build. Links matching a saved
 character select that slot directly, so refreshing keeps normal auto-save.
 
+The row starts at six characters and grows: **+** appends one and switches to
+it, **−** drops the last one once it is empty, and the numbers scroll sideways
+when they outgrow the panel. Alt+number belongs to the first six — there are
+only nine digits and the row has none — so an added character is reached by
+clicking its number. How many there are is the stored array's own length, in
+[src/core/slots.ts](src/core/slots.ts).
+
 A skin-tone *preset* rides in bits that were always zero before it shipped, so it
 costs no extra characters and older links keep decoding; only a **custom** skin
 colour lengthens the URL, trailing the pet field as a plain `rrggbb`.

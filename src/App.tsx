@@ -9,7 +9,7 @@ import { APP_VERSION } from "./changelog";
 import { clampState } from "./core/clamp";
 import { createAppReducer } from "./core/reducer";
 import { buildOf, initialState } from "./core/state";
-import { buildSignature, loadSlots, saveSlots, SLOT_COUNT } from "./core/slots";
+import { buildSignature, isDefaultBuild, loadSlots, saveSlots, SLOT_COUNT } from "./core/slots";
 import { readUrlState, syncUrl } from "./core/url";
 import { t } from "./i18n";
 import { useLoadDb } from "./hooks/useLoadDb";
@@ -68,7 +68,7 @@ function Simulator({ db }: { db: Db }) {
       const match = slots.builds.findIndex((build) => build && buildSignature(build) === signature);
       active = match === -1 ? null : match;
     }
-    const empty = slots.builds.findIndex((build) => !build || buildSignature(build) === defaultSig);
+    const empty = slots.builds.findIndex((build) => isDefaultBuild(build, defaultSig));
     return { ...slots, active, state, saveTarget: empty === -1 ? slots.active : empty };
   }, [db, defaultSig]);
   const [builds, setBuilds] = useState(initialSlots.builds);
@@ -111,7 +111,35 @@ function Simulator({ db }: { db: Db }) {
   const clearSlot = useCallback(() => {
     dispatch({ type: "loadBuild", build: buildOf(initialState(db)) });
   }, [db]);
-  const replacing = builds[saveTarget] != null && buildSignature(builds[saveTarget]) !== defaultSig;
+  const replacing = !isDefaultBuild(builds[saveTarget], defaultSig);
+
+  // Append a slot and switch to it — the row has no ceiling, and the stored
+  // array's own length is what brings the added ones back on the next visit.
+  // Coming from a saved character the new slot starts fresh; coming from a
+  // link's unsaved preview it adopts what is on screen, which is the one build
+  // "+" would otherwise drop on the floor (and exactly what the save panel it
+  // replaces was offering).
+  const addSlot = useCallback(() => {
+    const index = builds.length;
+    setBuilds((prev) => [...prev, null]);
+    if (active !== null) clearSlot();
+    setActive(index);
+  }, [active, builds.length, clearSlot]);
+
+  // Drop the last slot, undoing a "+". Only past the built-in six, and only
+  // while that slot is empty, so removing one can't take a saved character with
+  // it; and only from the end, so every other number stays where the player
+  // left it. The guard repeats the condition the button is enabled by, because
+  // that invariant belongs with the data rather than only in a DOM attribute.
+  const canRemoveSlot =
+    builds.length > SLOT_COUNT && isDefaultBuild(builds[builds.length - 1], defaultSig);
+  const removeSlot = useCallback(() => {
+    if (!canRemoveSlot) return;
+    const last = builds.length - 1;
+    if (active === last) selectSlot(last - 1);
+    setBuilds((prev) => prev.slice(0, -1));
+    setSaveTarget((prev) => Math.min(prev, last - 1));
+  }, [active, builds.length, canRemoveSlot, selectSlot]);
 
   // Reflect the current build in the address bar — runs once on mount (the old
   // "re-sync immediately") and after every change.
@@ -206,8 +234,11 @@ function Simulator({ db }: { db: Db }) {
           </div>
           <SlotBar
             active={active}
-            count={SLOT_COUNT}
+            count={builds.length}
             onSelect={selectSlot}
+            onAdd={addSlot}
+            onRemove={removeSlot}
+            canRemove={canRemoveSlot}
             onClear={clearSlot}
             canClear={buildSig !== defaultSig}
           />
@@ -222,7 +253,7 @@ function Simulator({ db }: { db: Db }) {
                   label={t.sharedBuildTarget}
                   value={saveTarget}
                   onChange={setSaveTarget}
-                  options={Array.from({ length: SLOT_COUNT }, (_, i) => ({
+                  options={Array.from({ length: builds.length }, (_, i) => ({
                     value: i,
                     label: t.characterNumber(i + 1),
                   }))}

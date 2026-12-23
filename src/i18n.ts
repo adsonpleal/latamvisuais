@@ -56,7 +56,9 @@ export const t = {
   saveInfoText:
     "Seus personagens são salvos automaticamente. Use os números abaixo para alternar entre personagens " +
     "salvos — cada número guarda um visual diferente (classe, gênero, cabelo, cores e visuais " +
-    "equipados). Atalho: Alt + número. A pose e a rotação atuais são mantidas ao trocar. " +
+    "equipados). O + adiciona mais personagens, quantos você quiser; quando não couberem na linha, " +
+    "ela rola para o lado. O atalho Alt + número vale para os seis primeiros. A pose e a rotação " +
+    "atuais são mantidas ao trocar. " +
     "Um visual diferente aberto por link só é salvo quando você escolhe Salvar ou Substituir.",
   sharedBuildTitle: "Visual do link",
   sharedBuildNotice: "Ainda não salvo. Escolha onde guardar este visual ou use os números acima para voltar aos seus personagens.",
@@ -67,6 +69,9 @@ export const t = {
   slotBarLabel: "Personagens salvos",
   slotSwitchTip: (n: number) => `Personagem ${n} (Alt+${n})`,
   slotWipeTip: "Limpar este personagem (tira tudo o que foi escolhido)",
+  slotAddTip: "Adicionar outro personagem",
+  slotRemoveTip: "Remover o último personagem",
+  slotRemoveBlockedTip: "Limpe o último personagem antes de removê-lo",
   classLabel: "Classe",
   classSearch: "Buscar classe…",
   classSearchEmpty: "Nenhuma classe encontrada.",

@@ -15,6 +15,11 @@ import { SLOTS, type Db } from "./db";
 import { decodeState, encodeState } from "./url";
 import { buildOf, initialState, type Build } from "./state";
 
+/** The slots every visitor starts with. It is a floor, not a ceiling: the "+"
+ *  button appends as many more as anyone wants, and the stored array's own
+ *  length is what a later visit restores. It stays meaningful for two reasons —
+ *  these six are the ones the Alt+number shortcuts are bound to, and they are
+ *  the ones that cannot be removed. */
 export const SLOT_COUNT = 6;
 
 const STORAGE_KEY = "latamvisuais.slots";
@@ -55,29 +60,29 @@ function decodeBuild(raw: string, db: Db): Build {
   };
 }
 
-/** Read all slots + the active index. Missing/old/corrupt storage yields N
- *  empty slots with the first one active — never throws. */
+/** Read all slots + the active index. The stored array's length is how many
+ *  slots were added, floored at SLOT_COUNT so a store written before the "+"
+ *  button (or a short/corrupt one) still comes back with the original six.
+ *  Missing/old/corrupt storage yields six empty slots with the first one
+ *  active — never throws. */
 export function loadSlots(db: Db): SlotStore {
-  const builds: (Build | null)[] = Array(SLOT_COUNT).fill(null);
-  let active = 0;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const data = JSON.parse(raw) as Stored;
-      if (data?.v === VERSION && Array.isArray(data.slots)) {
-        for (let i = 0; i < SLOT_COUNT; i++) {
-          const s = data.slots[i];
-          if (typeof s === "string") builds[i] = decodeBuild(s, db);
-        }
-        if (Number.isInteger(data.active) && data.active >= 0 && data.active < SLOT_COUNT) {
-          active = data.active;
-        }
-      }
+    const data = raw ? (JSON.parse(raw) as Stored) : null;
+    if (data?.v === VERSION && Array.isArray(data.slots)) {
+      const count = Math.max(SLOT_COUNT, data.slots.length);
+      const builds = Array.from({ length: count }, (_, i) => {
+        const s = data.slots[i];
+        return typeof s === "string" ? decodeBuild(s, db) : null;
+      });
+      const active =
+        Number.isInteger(data.active) && data.active >= 0 && data.active < count ? data.active : 0;
+      return { builds, active };
     }
   } catch {
-    // Corrupt JSON / disabled storage — fall back to empty slots.
+    // Corrupt JSON / disabled storage — fall through to empty slots.
   }
-  return { builds, active };
+  return { builds: Array(SLOT_COUNT).fill(null), active: 0 };
 }
 
 /** Persist all slots + the active index. Silently ignores storage failures
@@ -93,6 +98,20 @@ export function saveSlots(store: SlotStore): void {
   } catch {
     // Ignore — persistence is best-effort.
   }
+}
+
+/**
+ * Whether a slot holds nothing anyone would miss: never filled, or filled with
+ * the build a brand-new character starts from. `defaultSig` is that build's
+ * signature, which every caller already has to hand.
+ *
+ * It lives here, beside the signature it is built on, because three different
+ * questions in App reduce to it — where a shared link may be saved, whether
+ * "Salvar" is really a "Substituir", and whether the last slot can be dropped —
+ * and "empty" has to mean the same thing in all three.
+ */
+export function isDefaultBuild(build: Build | null | undefined, defaultSig: string): boolean {
+  return !build || buildSignature(build) === defaultSig;
 }
 
 /** A stable signature of a build, used as an effect dependency so auto-save

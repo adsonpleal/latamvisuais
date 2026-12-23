@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/); versioning is informal
 while pre-1.0.
 
-## [0.21.5] — 2026-12-22
+## [0.22.1] — 2026-12-23
 
 **The effect costumes nothing can draw are in the catalogue now, marked.**
 Reported from the board: 480298 *[Visual] Aura das Maravilhas* "não consta no
@@ -75,6 +75,55 @@ hangs the real effect on.
 
 `stones.json`, `classes.json`, `hair.json`, `foreign-costumes.json` and the
 pet-egg names came out with no content change.
+
+## [0.22.0] — 2026-12-22
+
+**The row of saved characters has no ceiling.** `SLOT_COUNT = 6` was the whole
+of it: `loadSlots` allocated exactly six, read exactly six out of storage and
+clamped the stored active index against six; `App` handed the constant to
+`SlotBar` and to the shared-link "save into" picker; and `SlotBar` ranged its
+Alt+digit binding over the same number. Reported on
+[jn0qyDtjlMeE2bVMJEOd](https://issues.latam-tools.com.br/t/jn0qyDtjlMeE2bVMJEOd)
+as "permitir adicionar mais do que 6 personagens".
+
+- **A "+" appends a slot and switches to it**, with no limit in the code. The
+  six are now a floor rather than a count: `loadSlots` takes the stored array's
+  own length (`Math.max(SLOT_COUNT, slots.length)`), so a store written before
+  this — or a short one — still comes back as six, and an added character comes
+  back as itself. Nothing about the storage envelope changed, so `v` stays 1.
+- **A "−" beside it drops the last slot**, and only while that slot is empty, so
+  one click too many on "+" is undone without a saved character going with it.
+  It removes from the end alone: taking one out of the middle would renumber
+  every character after it.
+- **The Alt+number shortcuts stay on the first six.** `SlotBar` now takes a
+  `fixed` prop — the slots that carry a shortcut and cannot be removed — and
+  Alt+7 stays dead with fourteen slots on screen, which is also what the
+  tooltips say: an added slot's label is "Personagem 7", with no "(Alt+7)" on
+  it to promise a key that does nothing.
+- **The numbers scroll sideways; the controls do not.** They live in their own
+  `.slot-bar-strip`, and "+", "−" and the clear button sit outside it, so the
+  button that adds slots is never pushed off the end by the slots it added. The
+  active number is scrolled into view when it is added and after a reload.
+- **The scrollbar costs no layout.** `.slot-bar-strip` has a definite height —
+  pill + 2px for the focus ring + 12px for the bar — so the bar takes its space
+  out of that box's slack instead of adding it underneath: the row measures
+  42.8px and the class picker below it sits at the same y at six slots and at
+  fourteen. Padding cannot do this; it is added to the scrollbar's space rather
+  than shared with it. The bar is drawn thin, on the row's own palette, with no
+  track (`scrollbar-width` + `scrollbar-color`, with `::-webkit-scrollbar` for
+  the engines that predate them).
+- **`.panel-appearance` gets `min-width: 0`.** A grid item's automatic minimum
+  size is its min-content width, so without it fourteen numbers widened the
+  panel to 583px inside a 360px column instead of scrolling — taking the page
+  with them on a phone. With it, the 375px layout measures exactly what it
+  measured with six.
+
+Known and **not** touched here: at 375px the page already scrolled horizontally
+before this change (`documentElement.scrollWidth` 426 against a 375 viewport,
+the appearance panel 406 wide), which puts the controls at the end of the row
+past the right edge. It measures the same 426 after this change, at six slots
+and at fourteen, and `min-width: 0` on the appearance panel is not what causes
+it — it is a separate, pre-existing responsive bug.
 
 ## [0.21.4] — 2026-12-21
 

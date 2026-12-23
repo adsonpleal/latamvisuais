@@ -1,7 +1,7 @@
 {
   "name": "latamvisuais",
   "private": true,
-  "version": "0.21.5",
+  "version": "0.22.1",
   "type": "module",
   "license": "MIT",
   "scripts": {

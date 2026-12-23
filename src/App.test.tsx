@@ -33,7 +33,8 @@ const linked: State = { ...defaults, gender: "f", hairStyle: 2 };
 const storageKey = "latamvisuais.slots";
 
 function seed(builds: (Build | null)[] = [null, buildOf(saved)], active = 1) {
-  saveSlots({ builds: Array.from({ length: SLOT_COUNT }, (_, i) => builds[i] ?? null), active });
+  const count = Math.max(SLOT_COUNT, builds.length);
+  saveSlots({ builds: Array.from({ length: count }, (_, i) => builds[i] ?? null), active });
 }
 
 function visit(state?: State) {
@@ -42,6 +43,9 @@ function visit(state?: State) {
 }
 
 const slot = (number: number) => screen.getByRole("button", { name: `Personagem ${number} (Alt+${number})` });
+/** An added slot has no shortcut, so its label is the bare number. */
+const added = (number: number) => screen.getByRole("button", { name: `Personagem ${number}` });
+const addSlot = () => screen.getByRole("button", { name: "Adicionar outro personagem" });
 const preview = () => screen.getByRole("region", { name: "Visual do link" });
 
 beforeEach(() => {
@@ -211,5 +215,78 @@ describe("saved characters and shared links", () => {
     visit(linked);
     expect(preview()).toBeInTheDocument();
     expect(localStorage.getItem(storageKey)).toBeNull();
+  });
+});
+
+// The row of saved characters used to be exactly six, with the count a constant
+// in core/slots.ts. "+" appends as many as anyone wants, and what a later visit
+// restores is the stored array's own length — so these cover both halves: that
+// an added character comes back, and that dropping one can never take a saved
+// character with it.
+describe("adding and removing characters", () => {
+  it("appends a seventh character, switches to it and brings it back on a reload", async () => {
+    const user = userEvent.setup();
+    seed();
+    const page = visit();
+
+    await user.click(addSlot());
+    expect(added(7)).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Estilo 1" }));
+    expect(loadSlots(db).builds).toHaveLength(7);
+    expect(loadSlots(db).builds[6]?.hairStyle).toBe(1);
+    // The six that were already there are untouched.
+    expect(loadSlots(db).builds[1]).toEqual(buildOf(saved));
+
+    page.unmount();
+    visit();
+    expect(added(7)).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "Personagem 8" })).toBeNull();
+  });
+
+  it("keeps adding past ten, with no ceiling in the way", async () => {
+    const user = userEvent.setup();
+    seed();
+    visit();
+    for (let i = 0; i < 6; i++) await user.click(addSlot());
+    expect(added(12)).toBeInTheDocument();
+    expect(loadSlots(db).builds).toHaveLength(12);
+  });
+
+  it("drops the last added character once it is empty, and never one that is saved", async () => {
+    const user = userEvent.setup();
+    seed([null, buildOf(saved), null, null, null, null, buildOf(linked)]);
+    visit();
+
+    // Slot 7 holds a character, so the row cannot shrink over it.
+    const drop = screen.getByRole("button", { name: /Limpe o último personagem/ });
+    expect(drop).toBeDisabled();
+
+    await user.click(added(7));
+    await user.click(screen.getByRole("button", { name: /Limpar este personagem/ }));
+    await user.click(screen.getByRole("button", { name: "Remover o último personagem" }));
+
+    expect(screen.queryByRole("button", { name: "Personagem 7" })).toBeNull();
+    expect(slot(6)).toHaveAttribute("aria-pressed", "true");
+    expect(loadSlots(db).builds).toHaveLength(SLOT_COUNT);
+    expect(loadSlots(db).builds[1]).toEqual(buildOf(saved));
+  });
+
+  it("offers no remove button while the row is just the built-in six", () => {
+    seed();
+    visit();
+    expect(screen.queryByRole("button", { name: /remover o último personagem/i })).toBeNull();
+  });
+
+  it("saves a link's character into the slot that + adds, instead of dropping it", async () => {
+    const user = userEvent.setup();
+    seed([buildOf(saved)], 0);
+    visit(linked);
+    expect(preview()).toBeInTheDocument();
+
+    await user.click(addSlot());
+    expect(screen.queryByRole("region", { name: "Visual do link" })).toBeNull();
+    expect(loadSlots(db).builds).toHaveLength(7);
+    expect(loadSlots(db).builds[6]).toEqual(buildOf(linked));
+    expect(loadSlots(db).builds[0]).toEqual(buildOf(saved));
   });
 });

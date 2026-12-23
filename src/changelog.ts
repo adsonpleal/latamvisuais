@@ -14,12 +14,21 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
-    version: "0.21.5",
-    date: "2026-12-22",
+    version: "0.22.1",
+    date: "2026-12-23",
     changes: [
       "A Aura das Maravilhas estava fora do catálogo, e agora está dentro. Procurar pelo nome não achava nada, o que parecia que o visual não existia — ele existe, só não dá para mostrar: é um efeito gráfico, desses que o jogo desliga com /effect, e o cliente não traz o desenho desse efeito. Então a peça aparece na lista com um \"sem prévia\" ao lado, explicando o porquê quando você passa o mouse.",
       "Ela não estava sozinha: outros dez visuais sumiam do catálogo do mesmo jeito e pelo mesmo motivo, e entraram junto. São eles: Borboletas Douradas, Fogo Esmeralda, Luar de Cristal, Gotas da Via Láctea, Ilusões do Tempo, Brilho do Sol, Aura Alaranjada, Aura Laranja do Iniciante, Neve Cintilante e Cerração.",
       "Vale deixar claro o que mudou e o que não: nenhum desses onze passou a ser desenhado no personagem, e equipar qualquer um deles continua não mudando nada na prévia. O que mudou é que dá para achar a peça, ver em que posição ela vai e saber que a falta de desenho é do jogo, não do site. Se um dia o desenho aparecer, eles passam a desenhar sozinhos, sem precisar de atualização aqui.",
+    ],
+  },
+  {
+    version: "0.22.0",
+    date: "2026-12-22",
+    changes: [
+      "A linha de personagens salvos não para mais em seis. O + no fim dela adiciona outro, e outro, sem limite. Quando os números não couberem na largura, a linha passa a rolar para o lado — e o +, junto do botão de limpar, fica parado ao lado dela, sempre à mão.",
+      "Os personagens que você adicionar são salvos como os seis de sempre e voltam no próximo acesso. O atalho Alt + número continua valendo para os seis primeiros; nos adicionados, a troca é clicando no número.",
+      "Ao lado do + aparece um − que tira o último personagem da linha, para desfazer um + a mais. Ele só funciona depois que esse último estiver limpo, então remover um personagem nunca apaga o visual de ninguém sem querer.",
     ],
   },
   {
