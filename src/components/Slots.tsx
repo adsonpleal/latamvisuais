@@ -135,9 +135,8 @@ function wornTip(item: Costume | Stone): string {
  * and never on the preview. "sem prévia" — nothing can draw it, and the reason
  * differs by what is asking: a footprint whose artwork has not been extracted
  * yet is waiting on work, a stone may be an effect the client keeps in its own
- * code with no file to extract, and a costume is an item the game ships no
- * effect file for. Three sentences the tooltip has to keep apart, because the
- * first is a promise and the others are not.
+ * code with no file to extract, and a costume is an effect ragassets has no
+ * bundle for yet.
  *
  * Both lines of the card render this, which is the point: a costume that cannot
  * be drawn and a stone that cannot be drawn leave the same blank preview, and

@@ -255,17 +255,16 @@ export function buildHair(rawHair) {
 //
 // What is left over is a costume the client says is an effect — "Exibe efeito
 // gráfico que pode ser desligado com /effect" — and that NO ragassets catalogue
-// carries. Eleven of them today, 480298 "[Visual] Aura das Maravilhas" among
-// them (issue 3hb9i6JokQtbY4tIdDVH). They reach that dead end by two roads: four
-// have no view at all, and seven carry a view whose sprite draws nothing, the
-// way 480097 "Aura Nevada" does — the difference between those seven and Aura
-// Nevada being only that ragassets got a bundle out of the client for her.
+// carries (issue 3hb9i6JokQtbY4tIdDVH, about 480298 "[Visual] Aura das
+// Maravilhas"). That usually means the item → effect link is missing, not that
+// the client has no effect. Some of these costumes have no view at all, and the
+// rest carry a view whose sprite draws nothing, the way 480097 "Aura Nevada" does.
 //
 // Both roads used to end with the costume in no catalogue at all, so the one
 // place a player can look an effect costume up did not have it: searching the
 // name found nothing, which reads as "this visual does not exist" rather than
 // "we cannot draw it". They are kept view-less instead — tools/verify-previews
-// strips the view off the seven once it has measured that it draws nothing —
+// strips the view off the latter once it has measured that it draws nothing —
 // and the app marks them as having no preview, the same treatment the graphic
 // stones with no bundle already get.
 //
@@ -366,15 +365,15 @@ export function buildCostumes(rawItems, effectIds = new Set(), hatEffectIds = ne
     if (HIDDEN_COSTUMES.has(it.id)) continue;
     // Served by /effects/index.json instead — see the note above.
     if (effectIds.has(it.id)) continue;
-    const promisesEffect = EFFECT_NOTE.test(it.description ?? "");
+    // An effect the catalogue is not already getting from hat_effects.json. Those
+    // costumes are drawn, so neither road below may call them undrawable.
+    const missingEffect = !hatEffectIds.has(it.id) && EFFECT_NOTE.test(it.description ?? "");
     // `spriteView`, not `view`: the latter is the literal `ClassNum`, which many
     // newer costumes ship as 0. ragassets recovers those from the item's
     // resource name via the client's accessory/robe name tables and publishes
     // the result here, so this is the field the renderer can actually draw with.
     if (!(it.spriteView > 0)) {
-      if (promisesEffect && !hatEffectIds.has(it.id)) {
-        out.push({ id: it.id, name: it.name, slots: it.equipSlots });
-      }
+      if (missingEffect) out.push({ id: it.id, name: it.name, slots: it.equipSlots });
       continue;
     }
     const item = { id: it.id, name: it.name, slots: it.equipSlots, view: it.spriteView };
@@ -383,7 +382,7 @@ export function buildCostumes(rawItems, effectIds = new Set(), hatEffectIds = ne
     // between a view that renders blank because the costume IS an effect and one
     // that renders blank because the catalogue should not have had it. Only that
     // tool can tell the two apart, and only this one can read the description.
-    if (promisesEffect) item.effectNote = true;
+    if (missingEffect) item.effectNote = true;
     // Which of the two sprite tables the view really lives in. Normally it
     // follows the slot (robe for Capa, accessory for the head slots), so record
     // it only where upstream disagrees: "[Visual] Escudo Petulante" equips in

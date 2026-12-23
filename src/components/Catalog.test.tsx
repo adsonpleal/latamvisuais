@@ -617,10 +617,10 @@ describe("Catalog", () => {
   });
 
   it("says so on a costume that is only an effect nothing can draw", async () => {
-    // 480298 "[Visual] Aura das Maravilhas" and ten siblings are in the
-    // catalogue precisely because they cannot be shown (issue
-    // 3hb9i6JokQtbY4tIdDVH): the client calls each an effect and ships no
-    // drawing of it. Finding the name and learning that is the whole of what
+    // 480298 "[Visual] Aura das Maravilhas" and its siblings are in the
+    // catalogue even though they cannot be shown yet (issue
+    // 3hb9i6JokQtbY4tIdDVH): each is only an effect, and ragassets has no
+    // bundle for it. Finding the name and learning that is the whole of what
     // the row is for, so the row has to say it — otherwise clicking it looks
     // like a broken preview.
     const user = userEvent.setup();

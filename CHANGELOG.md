@@ -17,26 +17,12 @@ which reads as "this visual does not exist" rather than "we cannot draw it".
 graphic-effect note, "Exibe efeito gráfico que pode ser desligado com /effect":
 it is a `.str` world effect, not a body sprite. `/raw/items.json` gives it
 `spriteView` 0, and it is in neither `/effects/index.json` nor
-`/effects/hat_effects.json`, so ragassets found no `.str` for
-`MCircle_Wonderland` to bundle. It is one of the four ragassets' own `--effects`
-run reports as unresolved; for two of those four (20950/24422, the Sura level
-auras) the client's hat-effect table has an empty `resourceFileName`, so for
-those there is nothing upstream to extract and never will be.
-
-**480298 itself may yet be resolvable, and this does not close that door.** The
-item → effect link for a costume is not a table: ragassets derives it by
-matching the resource name against the client's `HAT_EF_*` constants, and that
-derivation misses whenever the client filed the effect under an unrelated name.
-Its own sibling is the proof — 410231 *Chá das Maravilhas*, resource
-`Teaparty_Wonderland`, plays `efst_alice_tea/alice02.str`, a folder no rule
-reaches from that name; it draws today only because somebody wrote that line
-into ragassets' `STR_OVERRIDE` by hand. `MCircle_Wonderland` is the same
-Alice set, and a magic-circle `.str` demonstrably ships (`efst_magiccircle/mc.str`
-answers 200). So the honest statement is that no derivable name resolves and
-nothing in this repo can settle it: confirming or refuting a hand-written
-override means listing `data/texture/effect/efst_alice*` inside the GRF, and the
-client mirror lives only on the ragassets box. What is certain is that nothing
-draws it **today**, and inventing a sprite for it would be worse than the gap.
+`/effects/hat_effects.json`. The effect itself exists: rAthena's item database
+runs `HAT_EF_rabbit_aura` for it, which the client maps to
+`efst_rabbit_aura/toto.str`. What was missing is the item → effect link, which
+no resource name leads to. adsonpleal/ragassets#27 adds it, along with 20439 and
+5914; once that is merged, deployed and re-extracted the three draw here with no
+further change. Until then they are marked like the rest.
 
 **So the fix is to carry the piece honestly, not to draw it** — the treatment
 `stones.json` has given the 19 graphic stones with no bundle since they shipped.
@@ -45,23 +31,23 @@ catalogue's list view prints `sem prévia` beside the position, with the reason
 on hover; the grid's tooltip says the same, since a tile is an icon and nothing
 else.
 
-**It was eleven items, not one.** They reach the same dead end by two roads:
+**It was nine items, not one.** They arrive by two roads:
 
 | | ids |
 |---|---|
 | no `spriteView` at all | 20439, 20950, 24422, 480298 |
-| a `spriteView` whose sprite renders blank | 5914, 18741, 18742, 18744, 20246, 410051, 420242 |
+| a `spriteView` whose sprite renders blank | 5914, 18741, 18742, 18744, 20246 |
 
-The second road is the shape 480097 *Aura Nevada* has — the robe table names a
-folder holding no usable sprite — and the only thing separating those seven from
-her is that ragassets got a bundle out of the client for her. All seven are in
-the 12 rows 0.21.4 recorded `verify-previews.mjs` pruning as blank; the other
-five (19679, 20281, 20990, 31819, 420195) carry no graphic-effect note and stay
-out, because a costume that promises nothing is not missing anything. The
-"invisible" gear — 19602 and its four siblings, whose whole purpose is to draw
-nothing — is excluded by the same test.
+The second road is the shape 480097 *Aura Nevada* has: the name table points at
+something holding no usable sprite. All five are in the 12 rows 0.21.4 recorded
+`verify-previews.mjs` pruning as blank. Two more of those 12, 410051 and 420242,
+also carry the graphic-effect note but are already drawn from
+`/effects/hat_effects.json`, so they stay out of `costumes.json`. The other five
+(19679, 20281, 20990, 31819, 420195) carry no note and stay out too, because a
+costume that promises nothing is not missing anything. The "invisible" gear,
+19602 and its four siblings, is excluded by the same test.
 
-`costumes.json` goes 1317 → 1328. No costume gained or lost a preview.
+`costumes.json` goes 1317 → 1326. No costume gained or lost a preview.
 
 **Nothing records that a row cannot be drawn.** The bare row carries only what
 the item table says (id, name, slots), and `canPreview` answers from what the

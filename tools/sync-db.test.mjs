@@ -165,10 +165,11 @@ describe("buildCostumes", () => {
   it("marks a costume the client calls an effect, for verify-previews to read", () => {
     // The flag crosses one tool boundary and ships nowhere: only this tool can
     // read a description, and only verify-previews can measure that a view draws
-    // nothing. "[Visual] Cerração" is such a row in the live table — its view
-    // renders blank, and the pair of facts is what keeps it in the catalogue
-    // instead of being pruned as a costume that should never have been there.
-    expect(byId[420382].effectNote).toBe(true);
+    // nothing. A blank view plus this flag keeps the costume in the catalogue.
+    const unserved = buildCostumes(rawItems, effectIds);
+    expect(unserved.find((i) => i.id === 420382).effectNote).toBe(true);
+    // hat_effects.json serves it, so it is drawn and must not be flagged.
+    expect(byId[420382].effectNote).toBeUndefined();
     expect(byId[5105].effectNote).toBeUndefined();
   });
 

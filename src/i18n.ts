@@ -214,15 +214,12 @@ export const t = {
     "então por enquanto não dá para mostrar.",
   stoneFootprintShort: "pegada",
 
-  // Said of a costume that is nothing but a graphic effect and has no effect
-  // file to play — the four the client promises an effect for and gives no
-  // drawing of. Deliberately vaguer than stoneNoEffect, which can name its one
-  // cause: here the client is silent about where the effect lives for some of
-  // them and names a file it does not ship for others, and both end the same
-  // way for whoever is reading.
+  // Said of a costume that is nothing but a graphic effect ragassets publishes
+  // no bundle for. It speaks of what we have, not of what the game ships: most
+  // of these do have an effect file, and only the link to it is missing.
   costumeNoPreview:
-    "Sem prévia: este visual é só um efeito gráfico, e o jogo não traz um arquivo de " +
-    "efeito que dê para desenhar — não dá para mostrar aqui nem no mapa.",
+    "Sem prévia: este visual é só um efeito gráfico, e ainda não temos esse efeito " +
+    "para desenhar — por isso nada aparece aqui nem no mapa.",
   costumeNoPreviewShort: NO_PREVIEW_SHORT,
 
   catalogTitle: "Visuais",
