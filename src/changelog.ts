@@ -14,6 +14,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.22.0",
+    date: "2026-12-22",
+    changes: [
+      "A linha de personagens salvos não para mais em seis. O + no fim dela adiciona outro, e outro, sem limite. Quando os números não couberem na largura, a linha passa a rolar para o lado — e o +, junto do botão de limpar, fica parado ao lado dela, sempre à mão.",
+      "Os personagens que você adicionar são salvos como os seis de sempre e voltam no próximo acesso. O atalho Alt + número continua valendo para os seis primeiros; nos adicionados, a troca é clicando no número.",
+      "Ao lado do + aparece um − que tira o último personagem da linha, para desfazer um + a mais. Ele só funciona depois que esse último estiver limpo, então remover um personagem nunca apaga o visual de ninguém sem querer.",
+    ],
+  },
+  {
     version: "0.21.4",
     date: "2026-12-21",
     changes: [

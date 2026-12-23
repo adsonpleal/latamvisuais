@@ -62,6 +62,31 @@ describe("save slots", () => {
     expect(store.builds.every((b) => b === null)).toBe(true);
   });
 
+  // The six are a floor, not a ceiling: "+" appends slots and the stored array's
+  // own length is what brings them back.
+  it("restores however many slots were stored, past the built-in six", () => {
+    const build = buildOf({ ...initialState(db), classId: 4054, hairStyle: 2 });
+    const builds = Array<Build | null>(SLOT_COUNT + 3).fill(null);
+    builds[SLOT_COUNT + 2] = build;
+    saveSlots({ builds, active: SLOT_COUNT + 2 });
+
+    const store = loadSlots(db);
+    expect(store.builds).toHaveLength(SLOT_COUNT + 3);
+    expect(store.active).toBe(SLOT_COUNT + 2);
+    expect(store.builds[SLOT_COUNT + 2]).toEqual(build);
+  });
+
+  it("floors a store written before the + button back at the built-in six", () => {
+    // Three slots is what a hand-trimmed or older envelope can look like; the
+    // row never shrinks below six, so neither does what comes back.
+    localStorage.setItem(
+      "latamvisuais.slots",
+      JSON.stringify({ v: 1, active: 1, slots: [null, null, null] }),
+    );
+    expect(loadSlots(db).builds).toHaveLength(SLOT_COUNT);
+    expect(loadSlots(db).active).toBe(1);
+  });
+
   it("clamps an out-of-range active index back to the first slot", () => {
     saveSlots({ builds: Array(SLOT_COUNT).fill(null), active: 0 });
     // Tamper with the stored active index.
