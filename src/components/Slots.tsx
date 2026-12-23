@@ -60,6 +60,11 @@ export function Slots({ onPick }: { onPick: (slot: Slot, kind: PickKind) => void
               </button>
             </div>
 
+            {/* On a line of its own, not beside the name: the card is ~180px
+                wide and a costume name already needs more than that, so putting
+                the note in the same row cut the name down to three letters. */}
+            {item && <PreviewNote item={item} />}
+
             {/* The stone line. Always present so the four cards stay the same
                 height, and so an empty one is the way in to the stone list. */}
             <div
@@ -79,14 +84,7 @@ export function Slots({ onPick }: { onPick: (slot: Slot, kind: PickKind) => void
             >
               <SlotIcon key={stone?.id ?? "empty"} item={stone} className="slot-stone-icon" />
               <div className="slot-stone-name">{stone ? stone.name : t.stoneEmpty}</div>
-              {/* A word, only where there is something a reader can't already
-                  see. An ordinary effect says nothing: it is drawn on the
-                  preview in front of them. A footprint says so, because it is
-                  stamped per step and only ever shows in the map view. And a
-                  stone nothing can draw has to say that outright — it looks
-                  identical to one that simply hasn't animated yet, and the full
-                  reason is a hover away. */}
-              {stone && <StoneNote stone={stone} />}
+              {stone && <PreviewNote item={stone} />}
               {stone && !item && <span className="slot-stone-warn" aria-hidden="true">!</span>}
               <button
                 type="button"
@@ -128,27 +126,38 @@ function wornTip(item: Costume | Stone): string {
 }
 
 /**
- * One word for the stones whose behaviour a reader cannot simply look at, with
- * the full reason on hover. Nothing at all for an ordinary effect, which is
- * drawn on the preview beside this card.
+ * One word for whatever is in a slot whose behaviour a reader cannot simply look
+ * at, with the full reason on hover. Nothing at all for an ordinary costume or
+ * effect, which is drawn on the preview beside this card — the note exists for
+ * the cases where a blank preview is the correct result and looks like a bug.
  *
  * "pegada" — drawn on the ground per footstep, so it appears in the map view
- * and never on the preview. "sem prévia" — nothing can draw it, for one of two
- * reasons the tooltip has to keep apart: a footprint whose artwork simply
- * hasn't been extracted yet is waiting on work, while the rest are effects the
- * client keeps in its own code with no file to extract at all.
+ * and never on the preview. "sem prévia" — nothing can draw it, and the reason
+ * differs by what is asking: a footprint whose artwork has not been extracted
+ * yet is waiting on work, a stone may be an effect the client keeps in its own
+ * code with no file to extract, and a costume is an item the game ships no
+ * effect file for. Three sentences the tooltip has to keep apart, because the
+ * first is a promise and the others are not.
+ *
+ * Both lines of the card render this, which is the point: a costume that cannot
+ * be drawn and a stone that cannot be drawn leave the same blank preview, and
+ * before this the costume line said nothing about it.
  */
-function StoneNote({ stone }: { stone: Stone }) {
-  const drawable = canPreview(stone);
-  if (drawable && !stone.footprint) return null;
-  const label = drawable ? t.stoneFootprintShort : t.stoneNoEffectShort;
-  const reason = drawable
-    ? t.stoneFootprint
-    : stone.footprint
-      ? t.stoneFootprintPending
-      : t.stoneNoEffect;
+function PreviewNote({ item }: { item: Costume | Stone }) {
+  const stone = "stone" in item ? item : null;
+  const drawable = canPreview(item);
+  // A footprint is the one thing worth saying even when it draws, because it
+  // draws somewhere the reader is not looking.
+  if (drawable && !stone?.footprint) return null;
+  const [label, reason] = !stone
+    ? [t.costumeNoPreviewShort, t.costumeNoPreview]
+    : drawable
+      ? [t.stoneFootprintShort, t.stoneFootprint]
+      : stone.footprint
+        ? [t.stoneNoEffectShort, t.stoneFootprintPending]
+        : [t.stoneNoEffectShort, t.stoneNoEffect];
   return (
-    <span className="slot-stone-note" data-tip={reason} aria-label={reason}>
+    <span className="slot-note" data-tip={reason} aria-label={reason}>
       {label}
     </span>
   );

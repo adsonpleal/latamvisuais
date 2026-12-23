@@ -2403,7 +2403,14 @@ button:disabled {
 
 /* "sem prévia" / "pegada", beside the stone's name — the states that change
    whether anything will be drawn, readable without hovering the glyph. */
-.slot-stone-note {
+/* The costume's note is a row of its own (see Slots.tsx); the stone's rides
+   inline on the stone line, where the name beside it is short. */
+.slot-card > .slot-note {
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.slot-note {
   flex: none;
   font-size: 0.62rem;
   text-transform: lowercase;
