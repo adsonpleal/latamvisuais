@@ -14,6 +14,14 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "0.22.1",
+    date: "2026-12-23",
+    changes: [
+      "A Aura das Maravilhas estava fora do catálogo, e agora está dentro, desenhada no personagem. Ela é só um efeito gráfico, desses que o jogo desliga com /effect, e por isso tinha ficado de fora. Borboletas Douradas e Brilho do Sol faltavam pelo mesmo motivo e também já aparecem.",
+      "Outros seis visuais desse tipo entraram no catálogo, mas ainda sem desenho: Fogo Esmeralda, Luar de Cristal, Gotas da Via Láctea, Ilusões do Tempo, Aura Alaranjada e Aura Laranja do Iniciante. Eles aparecem com um \"sem prévia\" ao lado, e o motivo aparece ao passar o mouse, na lista e também no card da posição depois de equipar.",
+    ],
+  },
+  {
     version: "0.22.0",
     date: "2026-12-22",
     changes: [

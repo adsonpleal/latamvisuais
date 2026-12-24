@@ -6,6 +6,14 @@
 const joinAnd = (names: string[]) =>
   names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`;
 
+/** The two-word label for an item with nothing to show. One string under two
+ *  keys below, because a stone and a costume reach that state for reasons that
+ *  have to be worded differently (see stoneNoEffect / costumeNoPreview) and say
+ *  the same two words about it — and they sit side by side in the same list,
+ *  where rewording one of them alone would read as a distinction that isn't
+ *  there. */
+const NO_PREVIEW_SHORT = "sem prévia";
+
 export const t = {
   appTitle: "Simulador de Visuais",
   appSubtitle: "Ragnarok Online LATAM",
@@ -199,12 +207,20 @@ export const t = {
   stoneNoEffect:
     "Sem prévia: este efeito é desenhado pelo próprio programa do jogo, não por um " +
     "arquivo de efeito — não dá para mostrar aqui nem no mapa.",
-  stoneNoEffectShort: "sem prévia",
+  stoneNoEffectShort: NO_PREVIEW_SHORT,
   stoneFootprint: "Aparece no chão enquanto o personagem anda, na visão de mapa.",
   stoneFootprintPending:
     "Aparece no chão quando o personagem anda — mas o desenho ainda não foi extraído do jogo, " +
     "então por enquanto não dá para mostrar.",
   stoneFootprintShort: "pegada",
+
+  // Said of a costume that is nothing but a graphic effect ragassets publishes
+  // no bundle for. It speaks of what we have, not of what the game ships: most
+  // of these do have an effect file, and only the link to it is missing.
+  costumeNoPreview:
+    "Sem prévia: este visual é só um efeito gráfico, e ainda não temos esse efeito " +
+    "para desenhar — por isso nada aparece aqui nem no mapa.",
+  costumeNoPreviewShort: NO_PREVIEW_SHORT,
 
   catalogTitle: "Visuais",
   searchPlaceholder: "Buscar por nome ou ID…",
