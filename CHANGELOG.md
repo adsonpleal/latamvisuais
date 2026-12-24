@@ -6,7 +6,8 @@ while pre-1.0.
 
 ## [0.22.1] — 2026-12-23
 
-**Nine missing effect costumes are in the catalogue, marked as not drawable yet.**
+**Nine missing effect costumes are in the catalogue: three draw, six are marked as
+not drawable yet.**
 Reported from the board: 480298 *[Visual] Aura das Maravilhas* "não consta no
 Database para você olhar como ficaria no char"
 ([3hb9i6JokQtbY4tIdDVH](https://issues.latam-tools.com.br/t/3hb9i6JokQtbY4tIdDVH)).
@@ -20,11 +21,14 @@ it is a `.str` world effect, not a body sprite. `/raw/items.json` gives it
 `/effects/hat_effects.json`. The effect itself exists: rAthena's item database
 runs `HAT_EF_rabbit_aura` for it, which the client maps to
 `efst_rabbit_aura/toto.str`. What was missing is the item → effect link, which
-no resource name leads to. adsonpleal/ragassets#27 adds it, along with 20439 and
-5914; once that is merged, deployed and re-extracted the three draw here with no
-further change. Until then they are marked like the rest.
+no resource name leads to. adsonpleal/ragassets#27 added it, along with 20439 and
+5914, and the three have been served from `/effects/index.json` since 2026-12-24,
+so they draw here. The other six are marked. This version bump is also what makes
+returning visitors see the three: the catalogue is requested as
+`?v=<app version>` and served `immutable`, so a browser keeps the copy it has
+until the version changes.
 
-**So the fix is to carry the piece honestly, not to draw it** — the treatment
+**For the rest, the fix is to carry the piece honestly, not to draw it** — the treatment
 `stones.json` has given the 19 graphic stones with no bundle since they shipped.
 `sync-db.mjs` keeps such a costume instead of dropping it, view-less, and the
 catalogue's list view prints `sem prévia` beside the position, with the reason
@@ -47,7 +51,8 @@ also carry the graphic-effect note but are already drawn from
 costume that promises nothing is not missing anything. The "invisible" gear,
 19602 and its four siblings, is excluded by the same test.
 
-`costumes.json` goes 1317 → 1326. No costume gained or lost a preview.
+`costumes.json` goes 1317 → 1326. No costume already in it gained or lost a
+preview.
 
 **Nothing records that a row cannot be drawn.** The bare row carries only what
 the item table says (id, name, slots), and `canPreview` answers from what the

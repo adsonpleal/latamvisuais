@@ -17,9 +17,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "0.22.1",
     date: "2026-12-23",
     changes: [
-      "A Aura das Maravilhas estava fora do catálogo, e agora está dentro. Ela é só um efeito gráfico, desses que o jogo desliga com /effect, e enquanto não tivermos esse efeito para desenhar a peça aparece com um \"sem prévia\" ao lado. O motivo aparece ao passar o mouse, na lista e também no card da posição depois de equipar.",
-      "Outros oito visuais faltavam no catálogo pelo mesmo motivo e entraram junto: Borboletas Douradas, Fogo Esmeralda, Luar de Cristal, Gotas da Via Láctea, Ilusões do Tempo, Brilho do Sol, Aura Alaranjada e Aura Laranja do Iniciante.",
-      "Quando o efeito de um deles ficar disponível, ele passa a aparecer no personagem sozinho, sem precisar de atualização aqui.",
+      "A Aura das Maravilhas estava fora do catálogo, e agora está dentro, desenhada no personagem. Ela é só um efeito gráfico, desses que o jogo desliga com /effect, e por isso tinha ficado de fora. Borboletas Douradas e Brilho do Sol faltavam pelo mesmo motivo e também já aparecem.",
+      "Outros seis visuais desse tipo entraram no catálogo, mas ainda sem desenho: Fogo Esmeralda, Luar de Cristal, Gotas da Via Láctea, Ilusões do Tempo, Aura Alaranjada e Aura Laranja do Iniciante. Eles aparecem com um \"sem prévia\" ao lado, e o motivo aparece ao passar o mouse, na lista e também no card da posição depois de equipar.",
     ],
   },
   {
