@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Preview verification — the second-stage costume filter. sync-db already drops
-// costumes with no character-sprite view (pure .str effects). A handful of others
+// Preview verification — the second-stage costume filter. sync-db already leaves
+// the costumes with no character-sprite view (pure .str effects) to ragassets'
+// effect catalogues, except the few it has no bundle for, which it emits view-less
+// and this tool passes through untouched. A handful of others
 // DO resolve a view yet still render nothing: effect costumes whose accessory/robe
 // id has no real body sprite, or items zrenderer's resources can't draw. This tool
 // renders every remaining costume on the reference character and REMOVES the ones
@@ -96,7 +98,7 @@ export const equipFrag = (item) =>
 
 /** The first frame in which the costume changes the picture, as `{ pose, dir }`,
  *  or null when it changes none of them — which is this tool's definition of
- *  blank.
+ *  blank. `"no-sprite"` for a row that has no view to equip at all: see `main`.
  *
  *  `hashOf(frag, type, dir)` renders the reference character with `frag` equipped
  *  in that frame and returns a hash of the bytes, or null when the renderer
@@ -107,7 +109,7 @@ export const equipFrag = (item) =>
  *  can be exercised without one. */
 export async function visibleFrame(item, hashOf) {
   const frag = equipFrag(item);
-  if (frag == null) return null;
+  if (frag == null) return "no-sprite";
   for (const [pose, type] of POSES)
     for (const dir of DIRECTIONS) {
       const [bare, worn] = await Promise.all([hashOf("", type, dir), hashOf(frag, type, dir)]);
@@ -115,6 +117,19 @@ export async function visibleFrame(item, hashOf) {
     }
   return null;
 }
+
+/** One catalogue row as it ships: a stable field order, and nothing but the
+ *  fields the app reads.
+ *
+ *  This is also where sync-db's `effectNote` is dropped. It exists to get one
+ *  fact — the client calls this costume an effect — from the only tool that can
+ *  read the description to the only tool that can measure what draws, and it
+ *  has no meaning once that measurement is made. */
+export const publicRow = (i) => ({
+  id: i.id, name: i.name, slots: i.slots,
+  ...(i.view != null ? { view: i.view } : {}),
+  ...(i.viewKind ? { viewKind: i.viewKind } : {}),
+});
 
 /** One hash per (frag, frame), fetched once. The bare character is asked for by
  *  every costume in the file, and the catalogue holds 23 more rows than it holds
@@ -153,10 +168,21 @@ async function main(argv) {
   }
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
-  const kept = [], dropped = [], late = [];
+  const kept = [], dropped = [], late = [], effectOnly = [];
   for (const item of items) {
     const frame = frames.get(item.id);
-    if (frame == null) dropped.push(item);
+    // "Renders blank" is a verdict on a sprite, and these two kinds of row have
+    // none to pass it: `no-sprite` is sync-db's own bare row for an effect
+    // costume ragassets has no bundle for, and a blank row that promises an
+    // effect is the same costume reached the other way — the client gave it a
+    // view, through a robe-table entry naming a folder with no usable sprite,
+    // and that view demonstrably draws nothing. Both are kept, and the second
+    // loses the view here: holding on to a number that has now been measured to
+    // draw nothing would only make the app believe it has a preview.
+    if (frame === "no-sprite" || (frame == null && item.effectNote)) {
+      kept.push({ ...item, view: undefined, viewKind: undefined });
+      effectOnly.push(item);
+    } else if (frame == null) dropped.push(item);
     else {
       kept.push(item);
       // Anything the preview does not open on — the rows to read first when the
@@ -164,18 +190,18 @@ async function main(argv) {
       if (frame.pose !== "idle" || frame.dir !== 0) late.push([item, frame]);
     }
   }
-  // stable field order: id, name, slots, view, viewKind
-  const norm = kept.map((i) => ({
-    id: i.id, name: i.name, slots: i.slots,
-    ...(i.view != null ? { view: i.view } : {}),
-    ...(i.viewKind ? { viewKind: i.viewKind } : {}),
-  }));
+  const norm = kept.map(publicRow);
 
   console.error(`\n${dropped.length}/${items.length} costumes render blank — removed from the catalogue:`);
   for (const d of dropped) console.error(`  ${d.id} ${d.slots.join("+")} ${d.name}`);
   console.error(`\n${late.length} kept by a frame the preview does not open on:`);
   for (const [k, f] of late)
     console.error(`  ${k.id} ${k.slots.join("+")} ${k.name} — ${f.pose}${f.dir ? `, dir ${f.dir}` : ""}`);
+  console.error(
+    `\n${effectOnly.length} effects with nothing to draw — kept, marked in the app as having no preview:`,
+  );
+  for (const n of effectOnly)
+    console.error(`  ${n.id} ${n.slots.join("+")} ${n.name}${n.view != null ? ` (view ${n.view} drew nothing)` : ""}`);
   console.error(`\n${kept.length} costumes kept.`);
   if (dryRun) {
     console.error("--dry-run: db not written.");

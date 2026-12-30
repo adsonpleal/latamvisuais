@@ -2403,7 +2403,14 @@ button:disabled {
 
 /* "sem prévia" / "pegada", beside the stone's name — the states that change
    whether anything will be drawn, readable without hovering the glyph. */
-.slot-stone-note {
+/* The costume's note is a row of its own (see Slots.tsx); the stone's rides
+   inline on the stone line, where the name beside it is short. */
+.slot-card > .slot-note {
+  display: block;
+  margin-top: 0.1rem;
+}
+
+.slot-note {
   flex: none;
   font-size: 0.62rem;
   text-transform: lowercase;
@@ -2926,7 +2933,12 @@ button:disabled {
 }
 
 /* The id reads as what it is — a link to the item's Divine-Pride page. */
-.catalog-row-id {
+/* The two bits of the meta line that have more to say than they show — the id
+   links out, the note explains itself on hover. Both have to climb out of the
+   pick button stretched over the whole row to be reachable at all, and the
+   dotted underline is what advertises that there is something there. */
+.catalog-row-id,
+.catalog-row-note {
   pointer-events: auto;
   position: relative;
   z-index: 2;

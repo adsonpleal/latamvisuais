@@ -86,7 +86,7 @@ describe("Slots", () => {
   // discovers that a stone will never draw, so the card has to say it outright.
   it("says nothing at all for a stone that simply draws", () => {
     renderSlots({ equipped: { top: item(100) }, enchants: { top: stone(1100) } });
-    expect(card("Topo").querySelector(".slot-stone-note")).toBeNull();
+    expect(card("Topo").querySelector(".slot-note")).toBeNull();
   });
 
   it("calls a drawable footprint a footprint, and says when it appears", () => {
@@ -114,7 +114,35 @@ describe("Slots", () => {
   // card must not lump it in with the ones nothing can draw.
   it("treats a built-in effect as drawable", () => {
     renderSlots({ equipped: { mid: item(200) }, enchants: { mid: stone(1600) } });
-    expect(card("Meio").querySelector(".slot-stone-note")).toBeNull();
+    expect(card("Meio").querySelector(".slot-note")).toBeNull();
+  });
+
+  // The costume line gets the same note as the stone line. Until it did, the
+  // one thing a reader could do with an undrawable costume — equip it — gave a
+  // card that looked exactly like a costume that had failed to load.
+  it("says a costume with nothing to draw has no preview", () => {
+    // 600 is the fixture's view-less costume.
+    renderSlots({ equipped: { low: item(600) } });
+    const note = within(card("Baixo")).getByText("sem prévia");
+    expect(note).toHaveAttribute("data-tip", expect.stringMatching(/só um efeito gráfico/));
+  });
+
+  it("says nothing for a costume that draws normally", () => {
+    renderSlots({ equipped: { top: item(100) } });
+    expect(card("Topo").querySelector(".slot-note")).toBeNull();
+  });
+
+  // Both lines can want the note at once, and each has to carry its own reason:
+  // the costume is an effect with no file, the stone is drawn by the client.
+  it("notes the costume and the stone independently", () => {
+    renderSlots({ equipped: { low: item(600) }, enchants: { low: stone(1300) } });
+    const notes = within(card("Baixo")).getAllByText("sem prévia");
+    expect(notes).toHaveLength(2);
+    expect(notes[0]).toHaveAttribute("data-tip", expect.stringMatching(/só um efeito gráfico/));
+    expect(notes[1]).toHaveAttribute(
+      "data-tip",
+      expect.stringMatching(/dentro do próprio programa|desenhado pelo próprio programa/),
+    );
   });
 
   // The grid tile carries a visible server badge; this card deliberately does

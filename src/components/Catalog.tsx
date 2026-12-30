@@ -22,6 +22,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  canPreview,
   originsOf as dbOriginsOf,
   primaryOrigin,
   realItemId,
@@ -340,9 +341,13 @@ export function Catalog({
               // costume's number is read aloud, so it must not be ours.
               const realId = realItemId(item);
               const shownId = realId === null ? "" : ` (#${realId})`;
+              // A tile is an icon and nothing else, so the tooltip is the only
+              // place it can admit that clicking it will change nothing on the
+              // character. The list view says the same in its meta line.
+              const noPreview = !isStone(item) && !canPreview(item) ? ` — ${t.costumeNoPreview}` : "";
               const label = server
-                ? `${item.name}${shownId} — ${serversTip}`
-                : `${item.name}${shownId}`;
+                ? `${item.name}${shownId} — ${serversTip}${noPreview}`
+                : `${item.name}${shownId}${noPreview}`;
               const cls = [
                 "catalog-item",
                 equipped ? "is-equipped" : "",

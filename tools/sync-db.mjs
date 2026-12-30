@@ -249,7 +249,30 @@ export function buildHair(rawHair) {
 // opposite — those costumes keep their sprite and only gain an effect to play
 // over it — and src/core/db.ts merges it at runtime (see its `HatEffectRow` for
 // why there and not here). Its ids must never reach `effectIds`: that would
-// delete 17 working costumes from the catalogue.
+// delete 17 working costumes from the catalogue. They reach `hatEffectIds`
+// instead, which answers only "does ragassets already publish an effect for
+// this id" and never drops a row that has a view of its own.
+//
+// What is left over is a costume the client says is an effect — "Exibe efeito
+// gráfico que pode ser desligado com /effect" — and that NO ragassets catalogue
+// carries (issue 3hb9i6JokQtbY4tIdDVH, about 480298 "[Visual] Aura das
+// Maravilhas"). That usually means the item → effect link is missing, not that
+// the client has no effect. Some of these costumes have no view at all, and the
+// rest carry a view whose sprite draws nothing, the way 480097 "Aura Nevada" does.
+//
+// Both roads used to end with the costume in no catalogue at all, so the one
+// place a player can look an effect costume up did not have it: searching the
+// name found nothing, which reads as "this visual does not exist" rather than
+// "we cannot draw it". They are kept view-less instead — tools/verify-previews
+// strips the view off the latter once it has measured that it draws nothing —
+// and the app marks them as having no preview, the same treatment the graphic
+// stones with no bundle already get.
+//
+// Such a row carries nothing but what the item table says (id, name, slots).
+// Whether it can be previewed is never written down: it is read at runtime from
+// what the row ended up with, so a bundle ragassets publishes tomorrow upgrades
+// the row through the merges in src/core/db.ts, with no sync commit and no
+// field here to go stale.
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
@@ -319,7 +342,21 @@ export function slotsFromDesc(desc) {
   return slots;
 }
 
-export function buildCostumes(rawItems, effectIds = new Set()) {
+// The client's own statement that an item's visual IS a graphic effect:
+// "Exibe efeito gráfico que pode ser desligado com /effect." The note is never
+// broken up by a colour code, so it is read off the raw description.
+//
+// It is what lets a view-less costume be told apart from the "invisible" gear —
+// 19602 "[Visual] Chapéu Invisível" and its four siblings, whose whole purpose
+// is to draw nothing and which carry no such note. A costume that promises an
+// effect and has no bundle to play is missing something; one that promises
+// nothing is not, and must stay out of the catalogue.
+//
+// Shared with the graphic stones below, which carry the same sentence plus a
+// wording of their own.
+export const EFFECT_NOTE = /(desligado|desativado) com \/effect/i;
+
+export function buildCostumes(rawItems, effectIds = new Set(), hatEffectIds = new Set()) {
   const out = [];
   for (const raw of rawItems) {
     const it = applyItemTextOverride(raw);
@@ -328,12 +365,24 @@ export function buildCostumes(rawItems, effectIds = new Set()) {
     if (HIDDEN_COSTUMES.has(it.id)) continue;
     // Served by /effects/index.json instead — see the note above.
     if (effectIds.has(it.id)) continue;
+    // An effect the catalogue is not already getting from hat_effects.json. Those
+    // costumes are drawn, so neither road below may call them undrawable.
+    const missingEffect = !hatEffectIds.has(it.id) && EFFECT_NOTE.test(it.description ?? "");
     // `spriteView`, not `view`: the latter is the literal `ClassNum`, which many
     // newer costumes ship as 0. ragassets recovers those from the item's
     // resource name via the client's accessory/robe name tables and publishes
     // the result here, so this is the field the renderer can actually draw with.
-    if (!(it.spriteView > 0)) continue;
+    if (!(it.spriteView > 0)) {
+      if (missingEffect) out.push({ id: it.id, name: it.name, slots: it.equipSlots });
+      continue;
+    }
     const item = { id: it.id, name: it.name, slots: it.equipSlots, view: it.spriteView };
+    // Read and removed by tools/verify-previews.mjs, never shipped: it is the
+    // client's claim that this costume has an effect, which is the difference
+    // between a view that renders blank because the costume IS an effect and one
+    // that renders blank because the catalogue should not have had it. Only that
+    // tool can tell the two apart, and only this one can read the description.
+    if (missingEffect) item.effectNote = true;
     // Which of the two sprite tables the view really lives in. Normally it
     // follows the slot (robe for Capa, accessory for the head slots), so record
     // it only where upstream disagrees: "[Visual] Escudo Petulante" equips in
@@ -415,7 +464,7 @@ const STONE_SLOT = { topo: "top", meio: "mid", baixo: "low", capa: "garment" };
 // The client currently spells one footprint as "(Capa" without the closing ")".
 const STONE_SUFFIX = /\((Topo|Meio|Baixo|Capa)\)?\s*$/i;
 const STONE_PREFIX = /^Pedra (Gr[áa]fica|de Pegada)\s*:/i;
-const STONE_NOTE = /(desligado|desativado) com \/effect|para aplicar este efeito/i;
+const STONE_NOTE = new RegExp(`${EFFECT_NOTE.source}|para aplicar este efeito`, "i");
 // The half of STONE_PREFIX that only the footprints carry — see buildStones.
 const FOOTPRINT_PREFIX = /^Pedra de Pegada\s*:/i;
 
@@ -481,16 +530,18 @@ async function main(argv) {
   const outDir = resolve(args.out ?? DEFAULT_OUT);
   mkdirSync(outDir, { recursive: true });
 
-  const [rawClasses, rawHair, rawItems, effectIds, stoneEffects, footprints] = await Promise.all([
-    ...["classes", "hair", "items"].map((n) => loadTable(n, args)),
-    loadEffectIds(args),
-    loadStoneEffects(args),
-    loadFootprints(args),
-  ]);
+  const [rawClasses, rawHair, rawItems, effectIds, hatEffectIds, stoneEffects, footprints] =
+    await Promise.all([
+      ...["classes", "hair", "items"].map((n) => loadTable(n, args)),
+      loadEffectIds(args),
+      loadHatEffectIds(args),
+      loadStoneEffects(args),
+      loadFootprints(args),
+    ]);
 
   const classes = buildClasses(rawClasses, CLASS_CATALOG);
   const hair = buildHair(rawHair);
-  const costumes = buildCostumes(rawItems, effectIds);
+  const costumes = buildCostumes(rawItems, effectIds, hatEffectIds);
   const stones = buildStones(rawItems, stoneEffects, footprints);
 
   // Compact JSON (no pretty-print) keeps the bundled files small.
@@ -509,7 +560,12 @@ async function main(argv) {
   console.log(`\nWrote ${outDir}:`);
   console.log(`  classes.json  — ${classes.length} classes`);
   console.log(`  hair.json     — ${styleCounts} styles`);
-  console.log(`  costumes.json — ${costumes.length} costumes (before verify-previews)`);
+  const bare = costumes.filter((c) => c.view == null).length;
+  console.log(
+    `  costumes.json — ${costumes.length} costumes (before verify-previews), ` +
+      `${bare} of them effects with no bundle and no sprite ` +
+      `(verify-previews finds the rest)`,
+  );
   const feet = stones.filter((s) => s.footprint);
   console.log(
     `  stones.json   — ${stones.length} graphic stones ` +
@@ -557,102 +613,103 @@ export async function loadTable(name, args) {
   return res.json();
 }
 
-// The ids of the effect-only costumes, so buildCostumes can leave them to
-// /effects/index.json. It sits next to /raw rather than inside it, in both
-// layouts: over HTTP it's a sibling path, and `--input <resources>/raw` means
-// the file is `<resources>/effects/index.json`. Failing loud beats shipping a
-// catalogue with an item in it twice.
-export async function loadEffectIds(args) {
+// One of ragassets' /effects catalogues, as its `items` array.
+//
+// They sit next to /raw rather than inside it, in both layouts: over HTTP a
+// sibling path, and `--input <resources>/raw` means `<resources>/effects/<file>`.
+// That convention is written here once because it was written once per
+// catalogue, and the four of them have to agree on it.
+//
+// `fatal` is the only thing that really differs between them, and it is a
+// statement about the damage a miss does rather than about the file. A missing
+// index.json puts costumes in the catalogue twice, so the sync must die; a
+// missing bundle list only costs a preview, and `whenMissing` says in the
+// warning what is lost.
+async function loadEffectsFile(args, file, { fatal = false, whenMissing = "" } = {}) {
   const at = args.input
-    ? join(resolve(args.input), "..", "effects", "index.json")
-    : new URL("../effects/index.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  if (args.input) {
-    if (!existsSync(at)) {
-      console.error(`not found: ${at}`);
+    ? join(resolve(args.input), "..", "effects", file)
+    : new URL(`../effects/${file}`, `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
+  try {
+    let doc;
+    if (args.input) {
+      if (!existsSync(at)) throw new Error(`not found: ${at}`);
+      console.log(`Reading ${at}`);
+      doc = JSON.parse(readFileSync(at, "utf8"));
+    } else {
+      console.log(`Fetching ${at}`);
+      const res = await fetch(at);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      doc = await res.json();
+    }
+    return doc.items ?? [];
+  } catch (err) {
+    if (fatal) {
+      console.error(`${err.message} (${at})`);
       process.exit(1);
     }
-    console.log(`Reading ${at}`);
-    doc = JSON.parse(readFileSync(at, "utf8"));
-  } else {
-    console.log(`Fetching ${at}`);
-    const res = await fetch(at);
-    if (!res.ok) {
-      console.error(`HTTP ${res.status} fetching ${at}`);
-      process.exit(1);
-    }
-    doc = await res.json();
+    console.warn(`  ! ${err.message} — ${whenMissing}`);
+    return [];
   }
-  return new Set((doc.items ?? []).map((i) => i.id));
+}
+
+// The ids of the effect-only costumes, so buildCostumes can leave them to
+// /effects/index.json. Failing loud beats shipping a catalogue with an item in
+// it twice.
+export async function loadEffectIds(args) {
+  const items = await loadEffectsFile(args, "index.json", { fatal: true });
+  return new Set(items.map((i) => i.id));
+}
+
+// The ids in /effects/hat_effects.json — read for one question only: does
+// ragassets already publish an effect for this costume? A view-less costume it
+// answers yes for needs no row in costumes.json, because src/core/db.ts appends
+// one from that catalogue (see its HatEffectRow). A row for it would be a second
+// copy of the same costume saying the opposite about whether it can be drawn.
+//
+// Deliberately a different Set from loadEffectIds', and never merged with it:
+// that one DELETES whatever it names, and this file names 17 costumes whose
+// sprite must stay.
+//
+// Non-fatal, like the stone indexes below: without it the view-less hat-effect
+// costumes gain a bare row here, which core/db.ts then merges its own effect
+// onto. A duplicate is what fails loud; this is just an extra row that heals.
+export async function loadHatEffectIds(args) {
+  const items = await loadEffectsFile(args, "hat_effects.json", {
+    whenMissing: "their costumes get a bare row",
+  });
+  return new Set(items.map((i) => i.id));
 }
 
 // Which ragassets effect bundle draws each graphic stone, from
-// /effects/stones.json — the same directory (and the same shape) as the
-// effect-costume index next to it: `{ items: [{ id, effect }] }`.
+// /effects/stones.json — the same shape as the effect-costume index next to it:
+// `{ items: [{ id, effect }] }`.
 //
 // Only ragassets can know this: the link runs from the stone through the
 // client's hat-effect table to a ".str" under data/texture/effect/, none of
-// which is in the item table this repo reads. So it is optional here and, unlike
-// loadEffectIds, a miss is NOT fatal — the stones still ship, just without an
-// effect key, and the app says they have no preview. (loadEffectIds must fail
-// loud because a missing index puts costumes in the catalogue twice; missing
-// stone effects only cost the map preview.)
+// which is in the item table this repo reads. So a miss is not fatal — the
+// stones still ship, just without an effect key, and the app says they have no
+// preview.
 export async function loadStoneEffects(args) {
-  const at = args.input
-    ? join(resolve(args.input), "..", "effects", "stones.json")
-    : new URL("../effects/stones.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  try {
-    if (args.input) {
-      if (!existsSync(at)) throw new Error(`not found: ${at}`);
-      console.log(`Reading ${at}`);
-      doc = JSON.parse(readFileSync(at, "utf8"));
-    } else {
-      console.log(`Fetching ${at}`);
-      const res = await fetch(at);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      doc = await res.json();
-    }
-  } catch (err) {
-    console.warn(`  ! no stone effects (${err.message}) — stones ship without a preview`);
-    return new Map();
-  }
-  return new Map((doc.items ?? []).filter((i) => i.effect).map((i) => [i.id, i.effect]));
+  const items = await loadEffectsFile(args, "stones.json", {
+    whenMissing: "stones ship without a preview",
+  });
+  return new Map(items.filter((i) => i.effect).map((i) => [i.id, i.effect]));
 }
 
 // The footprint stones: which of them the client draws per footstep, and — once
-// ragassets has bundled the .str — how. Read from /effects/footprints.json, a
-// sibling of the two indexes above:
+// ragassets has bundled the .str — how. Read from /effects/footprints.json:
 //   { items: [{ id, bottomLeft, bottomRight, topLeft, topRight,
 //               scaleBottom, scaleTop, heightTop, stride, gap, adjustAngle }] }
 //
-// Optional and non-fatal for the same reason as loadStoneEffects: without it the
-// footprints still ship, they just have no trail to draw. A row with no
-// `bottomLeft` still marks the stone as a footprint — that alone is worth having,
-// because "appears when you walk, not extracted yet" and "an effect compiled into
-// the client that nothing can ever draw" look identical downstream otherwise, and
-// the app says something different for each.
+// A row with no `bottomLeft` still marks the stone as a footprint — that alone
+// is worth having, because "appears when you walk, not extracted yet" and "an
+// effect compiled into the client that nothing can ever draw" look identical
+// downstream otherwise, and the app says something different for each.
 export async function loadFootprints(args) {
-  const at = args.input
-    ? join(resolve(args.input), "..", "effects", "footprints.json")
-    : new URL("../effects/footprints.json", `${args.url ?? `${RAGASSETS_BASE}/raw`}/`).href;
-  let doc;
-  try {
-    if (args.input) {
-      if (!existsSync(at)) throw new Error(`not found: ${at}`);
-      console.log(`Reading ${at}`);
-      doc = JSON.parse(readFileSync(at, "utf8"));
-    } else {
-      console.log(`Fetching ${at}`);
-      const res = await fetch(at);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      doc = await res.json();
-    }
-  } catch (err) {
-    console.warn(`  ! no footprints (${err.message}) — the Pegadas ship without a trail`);
-    return new Map();
-  }
-  return new Map((doc.items ?? []).map((i) => [i.id, { steps: i.bottomLeft ? stepsOf(i) : null }]));
+  const items = await loadEffectsFile(args, "footprints.json", {
+    whenMissing: "the Pegadas ship without a trail",
+  });
+  return new Map(items.map((i) => [i.id, { steps: i.bottomLeft ? stepsOf(i) : null }]));
 }
 
 /** The render half of a footprints.json row, without the id. Listed field by

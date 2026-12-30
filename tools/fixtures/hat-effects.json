@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": 400149,
+      "name": "[Visual] Aura de Betelgeuse",
+      "slots": [
+        "mid"
+      ],
+      "sprite": "black_thunder"
+    },
+    {
+      "id": 420382,
+      "name": "[Visual] Escudo Poenitentia",
+      "slots": [
+        "low"
+      ],
+      "effect": "atque_poenitentia"
+    }
+  ]
+}

@@ -616,6 +616,25 @@ describe("Catalog", () => {
     expect(market).toHaveAttribute("href", expect.stringContaining("searchWord=Chap%C3%A9u+A"));
   });
 
+  it("says so on a costume that is only an effect nothing can draw", async () => {
+    // 480298 "[Visual] Aura das Maravilhas" and its siblings are in the
+    // catalogue even though they cannot be shown yet (issue
+    // 3hb9i6JokQtbY4tIdDVH): each is only an effect, and ragassets has no
+    // bundle for it. Finding the name and learning that is the whole of what
+    // the row is for, so the row has to say it — otherwise clicking it looks
+    // like a broken preview.
+    const user = userEvent.setup();
+    renderCatalog();
+
+    await user.click(screen.getByRole("button", { name: "Lista" }));
+
+    const note = screen.getByText("sem prévia");
+    expect(note.closest(".catalog-row-meta")?.textContent).toBe("#600 · Baixo · sem prévia");
+    expect(note).toHaveAttribute("data-tip", expect.stringContaining("só um efeito gráfico"));
+    // And only on that row: a costume with a sprite is not marked.
+    expect(screen.getAllByText("sem prévia")).toHaveLength(1);
+  });
+
   it("equips from anywhere on a list row, and links the id to Divine-Pride", async () => {
     const user = userEvent.setup();
     renderCatalog();

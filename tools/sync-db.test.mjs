@@ -112,12 +112,13 @@ describe("buildHair", () => {
 describe("buildCostumes", () => {
   const rawItems = fixture("items");
   const effectIds = new Set(fixture("effects").items.map((i) => i.id));
-  const items = buildCostumes(rawItems, effectIds);
+  const hatEffectIds = new Set(fixture("hat-effects").items.map((i) => i.id));
+  const items = buildCostumes(rawItems, effectIds, hatEffectIds);
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
 
-  it("keeps only renderable visual items, sorted by id", () => {
+  it("keeps the renderable visual items and the effects nothing can draw, sorted by id", () => {
     expect(items.map((i) => i.id)).toEqual([
-      5105, 19424, 19920, 20330, 31379, 420382, 480177, 480237, 480807,
+      5105, 19424, 19920, 20330, 31379, 420382, 480177, 480237, 480298, 480807,
     ]);
   });
 
@@ -131,6 +132,45 @@ describe("buildCostumes", () => {
     expect(byId[5979]).toBeUndefined(); // no spriteView — a .str world effect, served by /effects
     expect(byId[5981]).toBeUndefined(); // no name
     expect(byId[15280]).toBeUndefined(); // no visual slot (its "Posição" is Armadura)
+  });
+
+  it("keeps an effect costume no catalogue has a bundle for, with no view", () => {
+    // 480298 "[Visual] Aura das Maravilhas" — reported missing from the
+    // catalogue (issue 3hb9i6JokQtbY4tIdDVH). It has no sprite view, it is in
+    // neither /effects catalogue, and its description promises an effect:
+    // "Exibe efeito gráfico que pode ser desligado com /effect". Dropping it
+    // made searching the name come back empty, which reads as "this visual does
+    // not exist" rather than "we cannot draw it".
+    expect(byId[480298]).toEqual({
+      id: 480298,
+      name: "[Visual] Aura das Maravilhas",
+      slots: ["garment"],
+    });
+    // No `view`, so src/core/db.ts's canPreview says there is nothing to show —
+    // and no field claiming so, which a bundle published upstream would make a lie.
+    expect("view" in byId[480298]).toBe(false);
+  });
+
+  it("still drops a view-less costume whose whole purpose is to draw nothing", () => {
+    // 19602 "[Visual] Chapéu Invisível" hides the headgear under it. It is
+    // view-less like the row above and arrives at that state for the opposite
+    // reason, and the client says which: it promises no graphic effect, so
+    // there is nothing missing to tell anyone about.
+    const invisible = rawItems.find((i) => i.id === 19602);
+    expect(invisible.spriteView).toBe(0);
+    expect(invisible.equipSlots).toEqual(["top"]);
+    expect(byId[19602]).toBeUndefined();
+  });
+
+  it("marks a costume the client calls an effect, for verify-previews to read", () => {
+    // The flag crosses one tool boundary and ships nowhere: only this tool can
+    // read a description, and only verify-previews can measure that a view draws
+    // nothing. A blank view plus this flag keeps the costume in the catalogue.
+    const unserved = buildCostumes(rawItems, effectIds);
+    expect(unserved.find((i) => i.id === 420382).effectNote).toBe(true);
+    // hat_effects.json serves it, so it is drawn and must not be flagged.
+    expect(byId[420382].effectNote).toBeUndefined();
+    expect(byId[5105].effectNote).toBeUndefined();
   });
 
   it("leaves an effect costume to /effects even when it kept a view", () => {
@@ -165,6 +205,12 @@ describe("buildCostumes", () => {
     // what fixes issue Dn2W4LQeTYMcalaPtko4.
     expect(rawItems.find((i) => i.id === 400149).spriteView).toBe(0);
     expect(byId[400149]).toBeUndefined();
+    // It is the hat catalogue that keeps it out, not the shape of the row:
+    // without it this is indistinguishable from an effect nothing can draw, and
+    // it gets a bare row saying so. That row is wrong but not harmful — the
+    // merge in core/db.ts hangs the real effect on it — which is why the hat
+    // catalogue is allowed to be missing and the effects index is not.
+    expect(buildCostumes(rawItems, effectIds).some((i) => i.id === 400149)).toBe(true);
   });
 
   it("drops the costumes pinned as hidden", () => {

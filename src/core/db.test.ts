@@ -5,14 +5,17 @@ import { CACHE_BUST, RAGASSETS_BASE } from "./state";
 import {
   builtinInFront,
   builtinRisePx,
+  canPreview,
   hatSprite,
   loadDb,
   originsOf,
   realItemId,
   serversOf,
+  withEffectCostumes,
   withHatEffects,
   type Costume,
   type HatEffectRow,
+  type Stone,
 } from "./db";
 
 describe("hatSprite", () => {
@@ -105,6 +108,63 @@ describe("withHatEffects", () => {
     const { effect: _dropped, ...bundleless } = shield;
     expect(withHatEffects([poenitentia], [bundleless])).toEqual([poenitentia]);
     expect(withHatEffects([], [bundleless])).toEqual([]);
+  });
+});
+
+describe("withEffectCostumes", () => {
+  const maravilhas: Costume = {
+    id: 480298,
+    name: "[Visual] Aura das Maravilhas",
+    slots: ["garment"],
+  };
+
+  it("appends an effect costume the catalogue does not hold", () => {
+    const snow: Costume = {
+      id: 480097,
+      name: "[Visual] Aura Nevada",
+      slots: ["garment"],
+      effect: "c_snow_powder",
+    };
+    expect(withEffectCostumes([], [snow])).toEqual([snow]);
+  });
+
+  it("upgrades a bare row in place when ragassets starts publishing its bundle", () => {
+    // The whole reason the bare row carries no "cannot be drawn" field: sync-db
+    // ships it because /effects/index.json had nothing for 480298 (issue
+    // 3hb9i6JokQtbY4tIdDVH), and the day that changes this file says so first.
+    // Appending would then list the costume twice under one id, one of the two
+    // drawing nothing.
+    const published: Costume = { ...maravilhas, effect: "mcircle_wonderland" };
+    const out = withEffectCostumes([maravilhas], [published]);
+    expect(out).toEqual([published]);
+    expect(canPreview(out[0])).toBe(true);
+  });
+
+  it("leaves a bare row bare while nothing is published for it", () => {
+    expect(withEffectCostumes([maravilhas], [])).toEqual([maravilhas]);
+    expect(canPreview(maravilhas)).toBe(false);
+  });
+});
+
+describe("canPreview", () => {
+  const bare = { id: 1, name: "x", slots: ["garment"] as const };
+
+  it("is false only when nothing at all draws the item", () => {
+    expect(canPreview({ ...bare, slots: ["garment"] })).toBe(false);
+    expect(canPreview({ ...bare, slots: ["garment"], view: 100 })).toBe(true);
+    expect(canPreview({ ...bare, slots: ["garment"], effect: "c_snow_powder" })).toBe(true);
+    expect(canPreview({ ...bare, slots: ["garment"], attachment: hatSprite("black_thunder") })).toBe(true);
+  });
+
+  it("still answers for a stone out of the three mechanisms a stone has", () => {
+    const stone = (over: Partial<Stone>): Stone =>
+      ({ id: 2, name: "Pedra Gráfica: x (Topo)", slot: "top", slots: ["top"], stone: true, ...over });
+    expect(canPreview(stone({}))).toBe(false);
+    expect(canPreview(stone({ effect: "ros_redspirit" }))).toBe(true);
+    expect(canPreview(stone({ builtin: { kind: "scale", scale: 0.5 } }))).toBe(true);
+    // A footprint with no trail extracted yet is still a footprint, and still
+    // has nothing to show.
+    expect(canPreview(stone({ footprint: true }))).toBe(false);
   });
 });
 

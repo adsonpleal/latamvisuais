@@ -4,6 +4,83 @@ All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/); versioning is informal
 while pre-1.0.
 
+## [0.22.1] — 2026-12-23
+
+**Nine missing effect costumes are in the catalogue: three draw, six are marked as
+not drawable yet.**
+Reported from the board: 480298 *[Visual] Aura das Maravilhas* "não consta no
+Database para você olhar como ficaria no char"
+([3hb9i6JokQtbY4tIdDVH](https://issues.latam-tools.com.br/t/3hb9i6JokQtbY4tIdDVH)).
+It was genuinely in neither catalogue, and searching the name came back empty —
+which reads as "this visual does not exist" rather than "we cannot draw it".
+
+**What 480298 is.** A costume garment whose description carries the client's
+graphic-effect note, "Exibe efeito gráfico que pode ser desligado com /effect":
+it is a `.str` world effect, not a body sprite. `/raw/items.json` gives it
+`spriteView` 0, and it is in neither `/effects/index.json` nor
+`/effects/hat_effects.json`. The effect itself exists: rAthena's item database
+runs `HAT_EF_rabbit_aura` for it, which the client maps to
+`efst_rabbit_aura/toto.str`. What was missing is the item → effect link, which
+no resource name leads to. adsonpleal/ragassets#27 added it, along with 20439 and
+5914, and the three have been served from `/effects/index.json` since 2026-12-24,
+so they draw here. The other six are marked. This version bump is also what makes
+returning visitors see the three: the catalogue is requested as
+`?v=<app version>` and served `immutable`, so a browser keeps the copy it has
+until the version changes.
+
+**For the rest, the fix is to carry the piece honestly, not to draw it** — the treatment
+`stones.json` has given the 19 graphic stones with no bundle since they shipped.
+`sync-db.mjs` keeps such a costume instead of dropping it, view-less, and the
+catalogue's list view prints `sem prévia` beside the position, with the reason
+on hover; the grid's tooltip says the same, since a tile is an icon and nothing
+else.
+
+**It was nine items, not one.** They arrive by two roads:
+
+| | ids |
+|---|---|
+| no `spriteView` at all | 20439, 20950, 24422, 480298 |
+| a `spriteView` whose sprite renders blank | 5914, 18741, 18742, 18744, 20246 |
+
+The second road is the shape 480097 *Aura Nevada* has: the name table points at
+something holding no usable sprite. All five are in the 12 rows 0.21.4 recorded
+`verify-previews.mjs` pruning as blank. Two more of those 12, 410051 and 420242,
+also carry the graphic-effect note but are already drawn from
+`/effects/hat_effects.json`, so they stay out of `costumes.json`. The other five
+(19679, 20281, 20990, 31819, 420195) carry no note and stay out too, because a
+costume that promises nothing is not missing anything. The "invisible" gear,
+19602 and its four siblings, is excluded by the same test.
+
+`costumes.json` goes 1317 → 1326. No costume already in it gained or lost a
+preview.
+
+**Nothing records that a row cannot be drawn.** The bare row carries only what
+the item table says (id, name, slots), and `canPreview` answers from what the
+row ended up holding — a view, a `.str` bundle, a played attachment — after the
+runtime merges in `core/db.ts`. So a bundle ragassets publishes tomorrow lights
+the costume up with no sync commit, and there is no field here to go stale.
+`withEffectCostumes` is the new half of that: `/effects/index.json` rows are
+merged onto a committed row by id rather than appended, which is what keeps the
+costume from appearing twice in the window between ragassets publishing and the
+next sync.
+
+One flag does cross between the tools, and ships nowhere: `effectNote`, set by
+`sync-db.mjs` because only it can read a description, and read and dropped by
+`verify-previews.mjs` because only it can measure that a view draws nothing.
+`publicRow` is where it is dropped, and the normalisation is now exported and
+tested rather than inline.
+
+`sync-db.mjs` reads `/effects/hat_effects.json` for the first time, for one
+question only — does ragassets already publish an effect for this id — so that
+the view-less costumes it serves (400149, 480866–480868, 20535) keep coming from
+that catalogue rather than gaining a second, contradictory row here. Those ids
+still never reach `effectIds`, which deletes what it names. The read is
+non-fatal: without it those five get a bare row, which the hat-effect merge then
+hangs the real effect on.
+
+`stones.json`, `classes.json`, `hair.json`, `foreign-costumes.json` and the
+pet-egg names came out with no content change.
+
 ## [0.22.0] — 2026-12-22
 
 **The row of saved characters has no ceiling.** `SLOT_COUNT = 6` was the whole
